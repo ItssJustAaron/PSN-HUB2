@@ -1,4 +1,5 @@
 releases/*.zip
+!releases/PSNHUB-Cheats-source.zip
 tools/__pycache__/
 Manager/preview-*.png
 

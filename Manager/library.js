@@ -1155,8 +1155,7 @@
 })();
 
 
-/* PSNHUB-Cheats: PSN-HUB-branded controls for the CheatRunner engine.
- * CheatRunner stays an unmodified, credited payload on its own HTTP API. */
+/* PSNHUB-Cheats controls for the bundled CheatRunner-based payload. */
 (() => {
   const panel = document.getElementById('panel-cheats');
   if (!panel || document.getElementById('psnhub-cheats')) return;
@@ -1211,12 +1210,12 @@
   list.className = 'list';
   const credit = document.createElement('p');
   credit.className = 'hint';
-  credit.append(document.createTextNode('Cheat engine: CheatRunner v0.17.1 by notmaj0r (GPL-3.0). PSNHUB-Cheats provides the PSN-HUB interface; the engine payload is unmodified. '));
+  credit.append(document.createTextNode('PSNHUB-Cheats is based on CheatRunner v0.18.1 by notmaj0r (GPL-3.0). '));
   const creditLink = document.createElement('a');
   creditLink.href = 'https://github.com/notmaj0r/CheatRunner';
   creditLink.target = '_blank';
   creditLink.rel = 'noopener';
-  creditLink.textContent = 'Source and credits';
+  creditLink.textContent = 'Upstream source and credits';
   credit.append(creditLink);
   row.append(start, refreshButton, disableAll);
   card.append(title, intro, row, status, gameHeading, warning, list, credit);
@@ -1374,8 +1373,8 @@
     setStatus('Checking PSNHUB-Cheats…');
     try {
       if (!await runnerIsOnline()) {
-        setStatus('Downloading PSNHUB-Cheats engine…');
-        const source = 'https://raw.githubusercontent.com/ItssJustAaron/PSN-HUB2/main/releases/legacy-payloads/CheatRunner_v0.17.1.elf';
+        setStatus('Downloading PSNHUB-Cheats…');
+        const source = repositoryBase + 'payloads/PSNHUB-Cheats.elf';
         const download = await fetch(source, {cache:'no-store'});
         if (!download.ok) throw new Error('Engine download failed (HTTP ' + download.status + ').');
         const file = await download.blob();

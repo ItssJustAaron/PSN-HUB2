@@ -3,6 +3,10 @@
  */
 #define _DEFAULT_SOURCE
 #include "hub.h"
+#ifdef HUB_TRANSFER_WORKER
+#include "transfer_worker.h"
+#include "transfer_oracle.h"
+#endif
 #include "dashboard.h"
 #include "integrated.h"
 #include "save_engine.h"
@@ -309,7 +313,19 @@ int main(int argc,char **argv) {
     if(port<1||port>65535||bind(server,(struct sockaddr *)&address,sizeof(address))<0||listen(server,16)<0){preflight_trace("listener failed");perror("Manager listener");return 1;}
     preflight_trace("listener ready");
     hub_shortcuts_init();
+#ifdef HUB_TRANSFER_WORKER
+    if(hub_transfer_configure(base)){
+        int helper=connect_local(8082);
+        if(helper>=0)close(helper);else start_embedded(save_engine,sizeof(save_engine));
+        int oracle=connect_local(9022);
+        if(oracle>=0)close(oracle);else start_embedded(transfer_oracle,sizeof(transfer_oracle));
+        hub_transfer_start();
+    }
+#endif
     printf("PSN-HUB unified %s listening on %d\n",HUB_VERSION,port);fflush(stdout);
     for(;;){hub_usb_tick();fd_set ready;FD_ZERO(&ready);FD_SET(server,&ready);struct timeval poll={1,0};int available=select(server+1,&ready,NULL,NULL,&poll);if(available<0){if(errno==EINTR)continue;break;}if(!available)continue;int client=accept(server,NULL,NULL);if(client<0){if(errno==EINTR)continue;break;}struct timeval timeout={30,0};setsockopt(client,SOL_SOCKET,SO_RCVTIMEO,&timeout,sizeof(timeout));setsockopt(client,SOL_SOCKET,SO_SNDTIMEO,&timeout,sizeof(timeout));Request request;int code=parse_request(client,&request);if(code)error_reply(client,code,"Invalid request, size, origin or mutation header");else handle(client,&request);close(client);if(restart_socket>=0)break;}
+#ifdef HUB_TRANSFER_WORKER
+    hub_transfer_stop();
+#endif
     close(server);close(lock);close(base);if(restart_socket>=0)return finish_restart()<0?1:0;return 1;
 }

@@ -34,3 +34,8 @@ No unreviewed generic database replacement is introduced by consolidation.
 
 [Save guide](SAVES.md) · [Advanced tools and attribution](../Manager/SAVE-TOOLS.md).
 Physical USB writes and advanced save transforms/imports still need hardware validation.
+
+## Hosted transfer worker
+
+The separately built worker-enabled Manager can opt into the PSNHUB retail transfer service.
+See [worker build and enrollment](TRANSFER-WORKER.md).

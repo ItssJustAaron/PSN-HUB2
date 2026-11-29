@@ -48,7 +48,7 @@ Each HEN, mod menu, and emulator has its own requirements. Manager hides known i
 
 Choose the active HEN and confirm the destination before installing cheats. The unified Manager supports `/data/etaHEN/cheats` and `/data/OnionHEN/cheats`, with files grouped by format. It also provides installed-file inventory and cheat backup and restore. Console profiles and display preferences are stored in the browser.
 
-To activate cheats, open **CHEATS → START PSNHUB-CHEATS**. PSN-HUB sends the bundled CheatRunner v0.17.1 engine payload to elfldr, then presents PSNHUB-Cheats controls in the Manager. The controls detect the running game, show its supported cheat options and status, and let you turn options on or off through CheatRunner's local API on port `9999`. Install compatible cheat files under `/data/etaHEN/cheats` first. Use files matching the running title and game version; cheat activation can affect game stability and save data. CheatRunner's engine is unmodified third-party software by notmaj0r under GPL-3.0; see the [source and license notice](docs/third-party-licenses/CheatRunner-v0.17.1-NOTICE.md).
+To activate cheats, open **CHEATS → START PSNHUB-CHEATS**. If the cheat service is stopped, the Manager sends `PSNHUB-Cheats.elf` to elfldr. The Manager detects the running game and shows its cheat options through the payload's local API on port `9999`. The payload uses `/data/PSNHUBCheats/Cheats` for its cheat files. Use files matching the running title and game version. PSNHUB-Cheats is based on CheatRunner v0.18.1 by notmaj0r. [PSNHUB-Cheats source archive](releases/PSNHUB-Cheats-source.zip) · [GPL-3.0 license](docs/third-party-licenses/CheatRunner-GPL-3.0.txt)
 
 ### Saves and USB backups
 

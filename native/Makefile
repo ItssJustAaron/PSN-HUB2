@@ -13,3 +13,15 @@ build/PSN-HUB-Manager-preflight.elf: $(SOURCES) src/hub.h build/dashboard.h buil
 	$(CC) $(CFLAGS) -DHUB_UNIFIED_PREVIEW=8090 -o $@ $(SOURCES) build/sqlite3.o -lkernel_sys
 clean:
 	rm -f build/PSN-HUB-Manager-native.elf build/manager-host build/dashboard.h
+
+# Separately named worker build. The normal Manager target does not require TLS libraries.
+TRANSFER_CURL_LIBS ?= -lcurl -lpsl -lssl -lcrypto -lzstd -lz
+build/transfer_oracle.h: tools/embed-transfer-oracle.py $(TRANSFER_ORACLE_ELF)
+	@test -n "$(TRANSFER_ORACLE_ELF)" || { echo "Set TRANSFER_ORACLE_ELF"; exit 1; }
+	python3 tools/embed-transfer-oracle.py "$(TRANSFER_ORACLE_ELF)" $@
+build/transfer_ca.h: tools/embed-transfer-ca.py $(TRANSFER_CA_BUNDLE)
+	@test -n "$(TRANSFER_CA_BUNDLE)" || { echo "Set TRANSFER_CA_BUNDLE to a trusted PEM CA bundle"; exit 1; }
+	python3 tools/embed-transfer-ca.py "$(TRANSFER_CA_BUNDLE)" $@
+build/PSN-HUB-Manager-worker.elf: $(SOURCES) src/transfer_worker.c src/transfer_worker.h src/hub.h build/dashboard.h build/save_engine.h build/theme_engine.h build/transfer_oracle.h build/transfer_ca.h build/sqlite3.o
+	@test -n "$(TRANSFER_CURL_DIR)" || { echo "Set TRANSFER_CURL_DIR to a PS5 libcurl prefix"; exit 1; }
+	$(CC) $(CFLAGS) -DHUB_TRANSFER_WORKER -I"$(TRANSFER_CURL_DIR)/include" -o $@ $(SOURCES) src/transfer_worker.c build/sqlite3.o -L"$(TRANSFER_CURL_DIR)/lib" $(TRANSFER_CURL_LIBS) -lkernel_sys -lpthread
