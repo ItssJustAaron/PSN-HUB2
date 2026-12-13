@@ -77,9 +77,34 @@
     "controls": "R1 + D-pad Left opens or hides the menu. Use the D-pad to browse and adjust, Cross to select, and Circle to go back.",
     "instructions": "Fully close GTA V before switching menu builds. Stop any other GTA V menu loader, send this ELF, and launch Story Mode. To show the original artwork, install the psnhub-brand texture pack from the project folder, select PSN-HUB Brand under Custom Packs > Manage Packs, then choose Load. On the supported EU build, open Missions during a fresh Prologue and select Complete Prologue. Return to the main menu, then choose Continue Story. During gameplay, select Skip Checkpoint or Complete Mission and close the mod menu. The request is armed for two minutes. On an eligible Mission Failed screen with a recorded checkpoint, press Square and confirm in GTA V. Complete Mission requires a checkpoint that supports a whole-mission skip."
   },
-  "ModMenus/GTA6/PSNHUB-GTA6-Mod-Menu.elf": {
+  "ModMenus/GTA6/PSN-HUB-GTA-VI-Menu.elf": {
     "title": "PSN-HUB | GTA VI",
     "author": "ItssJustAaron",
-    "release": "1.02"
+    "release": "1.02",
+    "expectedSha256": "73b2c105c1b79857d31a12654c5378bb610ffe37026b2ede7205097be74b628b",
+    "description": "GTA VI Story Mode menu with the PSN-HUB purple and lime theme and embedded mascot. Built from OpenLeonidaLoader.",
+    "project": "https://github.com/bizkut/OpenLeonidaLoader",
+    "gameCompatibility": [
+      "PPSA38500 \u00b7 01.002.001 (displayed as 1.02)"
+    ],
+    "requirements": [
+      "Jailbroken PS5 with elfldr and Manager running.",
+      "Load GTA VI into Story Mode gameplay before pressing SEND.",
+      "A compatible ps5debug server on port 744; Manager sends ps5debug-NG 1.3.3 first."
+    ],
+    "controls": "L3 + Square opens or closes the menu.",
+    "instructions": "SEND downloads and verifies both ELFs, then sends the ps5debug-NG helper before the menu. The menu waits up to 30 seconds for the helper. No artwork or menu folders are required. Fully close and restart GTA VI before switching menu builds. If an older ps5debug is already running, restart the console and use this setup so the compatible helper can start.",
+    "compatibilityNote": "Targets the game build listed above. Console testing of this PSN-HUB build is pending.",
+    "setupFiles": [
+      {
+        "path": "payloads/ps5debug-NG_v1.3.3.elf",
+        "title": "ps5debug-NG helper",
+        "author": "Pharaoh2k",
+        "release": "1.3.3",
+        "expectedSha256": "f1e78d611ac432a495815a7ef7cd88f5dd9bcb60e229974acbf1d6eb4531fb4c",
+        "project": "https://github.com/Pharaoh2k/ps5debug-NG/releases/tag/1.3.3",
+        "source": "https://github.com/Pharaoh2k/ps5debug-NG/archive/refs/tags/1.3.3.zip"
+      }
+    ]
   }
 }

@@ -65,6 +65,15 @@ for directory, section in [("Hens", "hens"), ("Hen", "hens"), ("ModMenus", "modM
                  "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}
         if entry.get("expectedSha256") and entry["expectedSha256"] != entry["sha256"]:
             raise SystemExit("Payload differs from the documented release: " + relative)
+        for dependency in entry.get("setupFiles", []):
+            dependency_path = dependency["path"]
+            if not re.fullmatch(r"payloads/[A-Za-z0-9._-]+\.(?:elf|bin)", dependency_path) or dependency_path == "payloads/PSN-HUB-Manager.elf":
+                raise SystemExit("Invalid setup payload path: " + dependency_path)
+            binary = (ROOT / dependency_path).read_bytes()
+            digest = hashlib.sha256(binary).hexdigest()
+            if binary[:4] != b"\x7fELF" or digest != dependency.get("expectedSha256"):
+                raise SystemExit("Setup payload differs from its pinned build: " + dependency_path)
+            dependency.update(name=Path(dependency_path).name, size=len(binary), sha256=digest)
         catalog[section].append(entry)
 
 # The former public payload menu is now browsed only inside Manager.
