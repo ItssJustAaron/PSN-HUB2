@@ -189,6 +189,24 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   assert(!rdr2Bytes.includes(Buffer.from('Ace-High-PS5.prx')));
   requests.length=0;await api.startTransfer([rdr2],rdr2.title);
   assert.deepEqual(requests.filter(req=>req.url.startsWith('/api/send')).map(req=>req.url),['/api/send?name=PSN-HUB-RDR2-Menu.elf']);
+  const previousFirmware=api.state.firmware;
+  api.state.firmware='8.20';
+  for(const [name,id,version,count] of [['Hogwarts','PPSA01593','01.000.013',11],['BlackFlag','PPSA28183','01.006.038',4]]){
+    const item=full.modMenus.find(item=>item.path===`Manager/ModMenus/${name}/PSN-HUB-${name}-Menu.elf`);
+    assert(item && item.experimental && item.notices && item.preview);
+    assert.equal(item.author,'ItssJustAaron');assert.equal(item.features.length,count);
+    assert(item.gameCompatibility[0].includes(id)&&item.gameCompatibility[0].includes(version));
+    assert(item.compatibilityNote.includes('Experimental'));assert(item.controls.includes('L3 + Square'));
+    assert.equal(api.compatibility(item,'8.20'),'compatible');assert.equal(api.compatibility(item,'13.60'),'incompatible');
+    assert(!item.setupFiles,'Embedded overlays do not send debugger helper payloads');
+    const bytes=fs.readFileSync(path.join(root,item.path));
+    assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),item.expectedSha256);
+    assert(bytes.includes(Buffer.from(item.installLocation)));
+    requests.length=0;await api.startTransfer([item],item.title);
+    assert.deepEqual(requests.filter(req=>req.url.startsWith('/api/send')).map(req=>req.url),['/api/send?name='+item.name]);
+    assert(!requests.some(req=>req.url.includes('Source.zip')),'SEND transfers only the compiled ELF');
+  }
+  api.state.firmware=previousFirmware;
   api.state.backend={};document.getElementById('setup-firmware').value='13.60';document.getElementById('setup-hen').value='onionhen';assert.equal(api.saveSetup(),true);
   assert.equal(JSON.parse(storage.get('psnhub.setup:test-console:8085')),true);assert.equal(api.state.firmware,'13.60');
   assert(document.getElementById('maintenance-status').textContent.includes('cannot yet install OnionHEN cheats'));

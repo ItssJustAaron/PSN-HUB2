@@ -1,7 +1,7 @@
 /* Manager library UI. File transfers use the native PS5 Manager API. */
 (function () {
   'use strict';
-  const UI_RELEASE = '2026.11.08.9';
+  const UI_RELEASE = '2026.12.14.1';
   const $ = id => document.getElementById(id);
   const state = {catalog: null, page: 0, pageSize: 24, groups: [], transfer: null, manager: false, preview: false, firmware: '', firmwareSource: '', showIncompatible: false, backend: {}, destination: 'etahen', connectionError: '', publishedBuild: null, inventory: null};
   function element(tag, text, className) {
@@ -448,7 +448,7 @@
     const notes=element('details',undefined,'release-notes');notes.id='release-notes';notes.open=storeRead('release-seen','')!==UI_RELEASE;
     notes.append(element('summary','What’s new · '+UI_RELEASE));
     const list=element('ul');
-    for(const text of ['The GTA V mod menu can show the original site mascot after the PSN-HUB Brand texture pack is loaded. Missions can arm skip prompts during gameplay on the supported EU disc build.','One PSN-HUB-Manager.elf now includes saves, USB backups, artwork controls and the pinned save engine.','Current console saves and raw downloads are available directly in the Saves tab.','User-uploaded payloads appear in two columns.','Clearer update status and firmware compatibility labels.','Review games, versions, file count and destination before installing.','Cheat search filters and page are remembered in this browser.','Simpler console setup on mobile; advanced settings remain collapsed.','Faster indexed searches and a lighter floating leaf background.'])list.append(element('li',text));
+    for(const text of ['Hogwarts Legacy and Black Flag Resynced experimental PSN-HUB menus are now available with exact game targets, controls and included options.','The GTA V mod menu can show the original site mascot after the PSN-HUB Brand texture pack is loaded. Missions can arm skip prompts during gameplay on the supported EU disc build.','One PSN-HUB-Manager.elf now includes saves, USB backups, artwork controls and the pinned save engine.','Current console saves and raw downloads are available directly in the Saves tab.','User-uploaded payloads appear in two columns.','Clearer update status and firmware compatibility labels.','Review games, versions, file count and destination before installing.','Cheat search filters and page are remembered in this browser.','Simpler console setup on mobile; advanced settings remain collapsed.','Faster indexed searches and a lighter floating leaf background.'])list.append(element('li',text));
     notes.append(list,element('p','The main Manager now provides these features directly. Advanced save transforms/imports remain WIP.','hint'),action('Mark as read',()=>{storeWrite('release-seen',UI_RELEASE);notes.open=false;},'secondary'));panel.append(notes);
     $('connection-help').after(panel);
   }
@@ -624,11 +624,13 @@
       }
       content.append(element('p', item.description, 'hint'));
       const support = compatibility(item);
-      summary.append(element('span', support === 'compatible' ? 'Supported · '+state.firmware : support === 'incompatible' ? 'Unsupported · '+state.firmware : 'Unconfirmed', 'compatibility-label '+support));
-      content.append(badge(support === 'compatible' ? 'Supported on firmware ' + state.firmware : support === 'incompatible' ? 'Unsupported on ' + state.firmware + ' — sending blocked' : 'Unconfirmed — check the project requirements before sending', support === 'compatible' ? 'good' : support === 'incompatible' ? 'bad' : '')); 
+      summary.append(element('span', support === 'compatible' ? (item.experimental ? 'Target firmware · '+state.firmware : 'Supported · '+state.firmware) : support === 'incompatible' ? 'Unsupported · '+state.firmware : 'Unconfirmed', 'compatibility-label '+support));
+      content.append(badge(support === 'compatible' ? (item.experimental ? 'Experimental — targets firmware '+state.firmware : 'Supported on firmware ' + state.firmware) : support === 'incompatible' ? 'Unsupported on ' + state.firmware + ' — sending blocked' : 'Unconfirmed — check the project requirements before sending', support === 'compatible' ? 'good' : support === 'incompatible' ? 'bad' : '')); 
       content.append(badge(item.author || 'Author not specified'), badge(item.release || 'Version not specified'), badge(prettySize(item.size)));
+      if (item.experimental) content.append(badge('Experimental build'));
+      if (item.features && item.features.length) { content.append(element('h3', 'Included options')); const list=element('ul');item.features.forEach(text=>list.append(element('li',text)));content.append(list); }
       if (item.firmware) {
-        content.append(element('h3', 'Supported console firmware'));
+        content.append(element('h3', item.experimental ? 'Target console firmware' : 'Supported console firmware'));
         const list = element('ul');
         Object.entries(item.firmware).forEach(([series, versions]) => { const li = element('li', series + ' — '); versions.forEach(version => li.append(element('code', version), ' ')); list.append(li); });
         content.append(list);
@@ -646,6 +648,7 @@
       if (item.project) links.append(safeLink('Project & documentation', item.project));
       if (item.source) links.append(safeLink('Corresponding source', item.source));
       if (item.notices) links.append(safeLink('Licence & source', item.notices));
+      if (item.preview) links.append(safeLink('Preview file', item.preview));
       for (const helper of item.setupFiles || []) {
         content.append(element('p', 'Automatic setup: ' + helper.title + ' ' + helper.release + ' by ' + helper.author + ' (' + prettySize(helper.size) + ').', 'hint'));
         if (helper.project) links.append(safeLink(helper.title + ' release', helper.project));
