@@ -644,6 +644,7 @@
       content.append(element('h3', 'Instructions'), element('p', item.instructions || 'Start a compatible HEN and elfldr, then send this payload.', 'hint'));
       const links = element('div', undefined, 'row');
       if (item.project) links.append(safeLink('Project & documentation', item.project));
+      if (item.source) links.append(safeLink('Corresponding source', item.source));
       for (const helper of item.setupFiles || []) {
         content.append(element('p', 'Automatic setup: ' + helper.title + ' ' + helper.release + ' by ' + helper.author + ' (' + prettySize(helper.size) + ').', 'hint'));
         if (helper.project) links.append(safeLink(helper.title + ' release', helper.project));
