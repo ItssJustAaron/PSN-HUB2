@@ -645,6 +645,7 @@
       const links = element('div', undefined, 'row');
       if (item.project) links.append(safeLink('Project & documentation', item.project));
       if (item.source) links.append(safeLink('Corresponding source', item.source));
+      if (item.notices) links.append(safeLink('Licence & source', item.notices));
       for (const helper of item.setupFiles || []) {
         content.append(element('p', 'Automatic setup: ' + helper.title + ' ' + helper.release + ' by ' + helper.author + ' (' + prettySize(helper.size) + ').', 'hint'));
         if (helper.project) links.append(safeLink(helper.title + ' release', helper.project));

@@ -112,9 +112,8 @@
     "author": "ItssJustAaron",
     "release": "1.0 \u00b7 Game 01.010.000",
     "expectedSha256": "3d01451ff72ad0be6d3371b94c4108a74d62a26f1634e0673266aacc19de229b",
-    "description": "PSN-HUB purple and lime Zombies menu with Self, Weapons, Zombies, Teleport and Game pages. Based on TheRealRetro/BO2-PS5-Mod-Menu and DeadOps; original credits retained.",
+    "description": "PSN-HUB purple and lime Zombies menu with Self, Weapons, Zombies, Teleport and Game pages. One ELF prepares the required files automatically.",
     "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/BO2",
-    "source": "https://github.com/ItssJustAaron/PSN-HUB2/raw/refs/heads/main/Manager/ModMenus/BO2/PSN-HUB-BO2-Zombies-Source.zip",
     "gameCompatibility": [
       "Native PS5 Black Ops II Zombies \u00b7 PPSA34502 \u00b7 01.010.000 only"
     ],
@@ -125,6 +124,7 @@
     "compatibilityNote": "PSN-HUB console testing is pending, including firmware 8.20 with legacyJB. Other game IDs/versions are not supported by this build.",
     "installLocation": "/data/PSN-HUB/BO2-Zombies/",
     "controls": "Double-tap melee (R3 on the default layout) to open/close in a match. D-pad Up/Down browses, Right selects, Left goes back.",
-    "instructions": "Fully close BO2 and any other BO2 menu loader, then press SEND. The single ELF installs its embedded compiled script and prepares its directory automatically. Wait for the ready notification, then launch BO2 and enter Zombies within five minutes. No separate script upload, Windows tool, ps5debug helper or installer app is required. Loader log: /data/PSN-HUB/BO2-Zombies/loader.log."
+    "instructions": "Fully close BO2 and any other BO2 menu loader, then press SEND. The single ELF installs its embedded compiled script and prepares its directory automatically. Wait for the ready notification, then launch BO2 and enter Zombies within five minutes. No separate script upload, Windows tool, ps5debug helper or installer app is required. Loader log: /data/PSN-HUB/BO2-Zombies/loader.log.",
+    "notices": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Notices/BO2"
   }
 }

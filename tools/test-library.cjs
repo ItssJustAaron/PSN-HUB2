@@ -172,7 +172,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   assert(!requests.some(req=>req.url.includes(helper.name)),'Menu retry reuses completed helper');
   assert.equal(api.transferPlan([gta6,gta6]).length,2,'Setup files are not sent twice in one selection');
   const bo2=full.modMenus.find(item=>item.name==='PSN-HUB-BO2-Zombies.elf');
-  assert(bo2 && bo2.source && bo2.gameCompatibility[0].includes('PPSA34502'));
+  assert(bo2 && bo2.notices && !bo2.source && bo2.gameCompatibility[0].includes('PPSA34502'));
   assert(bo2.gameCompatibility[0].includes('01.010.000'));
   assert(!bo2.setupFiles,'BO2 carries its own script and does not send the GTA debugger helper');
   const bo2Bytes=fs.readFileSync(path.join(root,bo2.path));
