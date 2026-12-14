@@ -276,5 +276,77 @@
     "controls": "L3 + Square opens/closes. D-pad Up/Down navigates, Cross selects, Circle goes back. Opening the menu pauses the game.",
     "instructions": "Run Black Flag Resynced PPSA28183 v01.006.038 in gameplay first, then press SEND. Wait up to 30 seconds for the startup notification. Open/close with L3 + Square. The game is paused while the menu is open and resumes when closed. The single ELF creates its own log/lock folder automatically; no manual files, web server, HEN stack or ps5debug helper are needed. Do not send duplicate loaders. Restart the game before switching builds; reboot before replacing a resident overlay. Read menu.log in the install directory and /system_tmp/psnhub_blackflag_shellui.log if loading fails. Reales/items/resources update after buying, using or spending. Turning that option off does not restore amounts already changed.",
     "uninstall": "Close the game and restart the console to remove the resident overlay. The private log/lock directory may then be deleted."
+  },
+  "ModMenus/ReadyOrNot/PSN-HUB-ReadyOrNot-Menu.elf": {
+    "title": "PSN-HUB | READY OR NOT",
+    "author": "ItssJustAaron",
+    "release": "Experimental 0.1 · Game 01.001.008",
+    "experimental": true,
+    "expectedSha256": "901bdb0b9d1f083fada6025e8d43b40197e7e05bdcef3459a3335d24932fe26d",
+    "description": "PSN-HUB purple and lime in-game overlay with Player, Weapons pages and 3 cheat options. One ELF includes its renderer.",
+    "features": [
+      "Infinite Health — Does not stop bleeding.",
+      "God Mode",
+      "Infinite Ammo / No Reload"
+    ],
+    "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/ReadyOrNot",
+    "notices": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Notices/ReadyOrNot",
+    "preview": "https://github.com/ItssJustAaron/PSN-HUB2/blob/main/Manager/ModMenus/ReadyOrNot/preview.html",
+    "firmware": {
+      "8.xx": [
+        "8.20"
+      ]
+    },
+    "gameCompatibility": [
+      "Native PS5 · PPSA18605 · 01.001.008 only"
+    ],
+    "requirements": [
+      "Jailbroken PS5 on firmware 8.20 with legacyJB or equivalent kernel read/write capability.",
+      "Running ELF loader, normally on port 9021; configure Manager to match your console.",
+      "Start the exact game build in gameplay before SEND."
+    ],
+    "compatibilityNote": "Experimental build targeting firmware 8.20 and only the exact game ID/version listed. Other firmware is rejected by this build.",
+    "installLocation": "/data/PSN-HUB/ReadyOrNot/",
+    "controls": "L3 + Square opens/closes. D-pad Up/Down navigates, Cross selects, Circle goes back. Opening the menu pauses the game.",
+    "instructions": "Run Ready or Not PPSA18605 v01.001.008 in gameplay first, then press SEND. Wait up to 30 seconds for the welcome notification. Open/close with L3 + Square. The game is paused while this menu is open and resumes on close. The single ELF creates its own log/lock folder automatically. No manual folders, artwork downloads, web server, HEN stack or ps5debug helper are needed. Do not send duplicate loaders. Restart the game before switching builds; reboot before replacing a resident overlay. Diagnostics: menu.log in the install directory and /system_tmp/psnhub_readyornot_shellui.log. Use single-player gameplay. Infinite Health does not stop bleeding.",
+    "uninstall": "Close the game and restart the console to remove the resident overlay. The private log/lock directory may then be deleted."
+  },
+  "ModMenus/SpiderMan2/PSN-HUB-SpiderMan2-Menu.elf": {
+    "title": "PSN-HUB | SPIDER-MAN 2",
+    "author": "ItssJustAaron",
+    "release": "Experimental 0.1 · Game 01.004.003",
+    "experimental": true,
+    "expectedSha256": "7fb6ee1966e500fe2dbf701ccdec78bb18117b0f2c659b866aedd7fc659c0fc3",
+    "description": "PSN-HUB purple and lime in-game overlay with Player, Abilities, Progression pages and 7 cheat options. One ELF includes its renderer.",
+    "features": [
+      "Untouchable",
+      "One-Hit Kill",
+      "Infinite Health",
+      "Infinite Focus",
+      "Unlimited Ability Usage",
+      "Infinite Web Shooters",
+      "Max Skill Points & Resources — Amounts update on use."
+    ],
+    "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/SpiderMan2",
+    "notices": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Notices/SpiderMan2",
+    "preview": "https://github.com/ItssJustAaron/PSN-HUB2/blob/main/Manager/ModMenus/SpiderMan2/preview.html",
+    "firmware": {
+      "8.xx": [
+        "8.20"
+      ]
+    },
+    "gameCompatibility": [
+      "Native PS5 · PPSA03016 · 01.004.003 only"
+    ],
+    "requirements": [
+      "Jailbroken PS5 on firmware 8.20 with legacyJB or equivalent kernel read/write capability.",
+      "Running ELF loader, normally on port 9021; configure Manager to match your console.",
+      "Start the exact game build in gameplay before SEND."
+    ],
+    "compatibilityNote": "Experimental build targeting firmware 8.20 and only the exact game ID/version listed. Other firmware is rejected by this build.",
+    "installLocation": "/data/PSN-HUB/SpiderMan2/",
+    "controls": "L3 + Square opens/closes. D-pad Up/Down navigates, Cross selects, Circle goes back. Opening the menu pauses the game.",
+    "instructions": "Run Marvel’s Spider-Man 2 PPSA03016 v01.004.003 in gameplay first, then press SEND. Wait up to 30 seconds for the welcome notification. Open/close with L3 + Square. The game is paused while this menu is open and resumes on close. The single ELF creates its own log/lock folder automatically. No manual folders, artwork downloads, web server, HEN stack or ps5debug helper are needed. Do not send duplicate loaders. Restart the game before switching builds; reboot before replacing a resident overlay. Diagnostics: menu.log in the install directory and /system_tmp/psnhub_spiderman2_shellui.log. Skill points and resources update on use. Disabling the option does not restore amounts already changed.",
+    "uninstall": "Close the game and restart the console to remove the resident overlay. The private log/lock directory may then be deleted."
   }
 }

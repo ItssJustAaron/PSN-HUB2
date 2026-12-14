@@ -191,7 +191,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(requests.filter(req=>req.url.startsWith('/api/send')).map(req=>req.url),['/api/send?name=PSN-HUB-RDR2-Menu.elf']);
   const previousFirmware=api.state.firmware;
   api.state.firmware='8.20';
-  for(const [name,id,version,count] of [['Hogwarts','PPSA01593','01.000.013',11],['BlackFlag','PPSA28183','01.006.038',4]]){
+  for(const [name,id,version,count] of [['Hogwarts','PPSA01593','01.000.013',11],['BlackFlag','PPSA28183','01.006.038',4],['ReadyOrNot','PPSA18605','01.001.008',3],['SpiderMan2','PPSA03016','01.004.003',7]]){
     const item=full.modMenus.find(item=>item.path===`Manager/ModMenus/${name}/PSN-HUB-${name}-Menu.elf`);
     assert(item && item.experimental && item.notices && item.preview);
     assert.equal(item.author,'ItssJustAaron');assert.equal(item.features.length,count);
