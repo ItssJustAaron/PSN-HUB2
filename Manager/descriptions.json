@@ -462,5 +462,46 @@
     "controls": "L3 + Square opens/closes. D-pad Up/Down navigates, Cross selects, Circle goes back. Opening the menu pauses the game.",
     "instructions": "Run Stellar Blade PPSA13195 v01.014.001 in gameplay first, then press SEND. Wait up to 30 seconds for the welcome notification. Open/close with L3 + Square. The game is paused while this menu is open and resumes on close. The single ELF creates its own log/lock folder. No manual folders, artwork downloads, web server, HEN stack or ps5debug helper are needed. Do not send duplicate loaders. Restart the game before switching builds; reboot before replacing a resident overlay. Diagnostics: menu.log in the install directory and /system_tmp/psnhub_stellarblade_shellui.log. Max Skill Points updates on use.",
     "uninstall": "Close the game and restart the console to remove the resident overlay. The private log/lock directory may then be deleted."
+  },
+  "ModMenus/DoomDarkAges/PSN-HUB-DoomDarkAges-Menu.elf": {
+    "title": "PSN-HUB | DOOM: THE DARK AGES",
+    "author": "ItssJustAaron",
+    "release": "Experimental 0.1 · Game 01.009.000",
+    "experimental": true,
+    "expectedSha256": "9c3f93d06b0e0cfa3e01b85c302621a6ee96f63351f88bb3714d4452842fa59a",
+    "description": "PSN-HUB purple and lime in-game overlay with Player, Combat & Resources, Mech, Turret & Dragon pages and 10 options. One ELF includes its renderer.",
+    "features": [
+      "One-Hit Kill",
+      "Untouchable (Player) — Disable for shield-deflection tutorial.",
+      "Untouchable (Mech / Turret)",
+      "Infinite Health (Player)",
+      "Infinite Health (Mech / Turret)",
+      "Infinite Health (Dragon)",
+      "Infinite Ammo",
+      "Infinite Shield Durability",
+      "Infinite Punch",
+      "Infinite Gold & Ruby — Updates when spent."
+    ],
+    "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/DoomDarkAges",
+    "notices": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Notices/DoomDarkAges",
+    "preview": "https://github.com/ItssJustAaron/PSN-HUB2/blob/main/Manager/ModMenus/DoomDarkAges/preview.html",
+    "firmware": {
+      "8.xx": [
+        "8.20"
+      ]
+    },
+    "gameCompatibility": [
+      "Native PS5 · PPSA20560 · 01.009.000 only"
+    ],
+    "requirements": [
+      "Jailbroken PS5 on firmware 8.20 with legacyJB or equivalent kernel read/write capability.",
+      "Running ELF loader, normally on port 9021; configure Manager to match your console.",
+      "Start the exact game build in gameplay before SEND."
+    ],
+    "compatibilityNote": "Experimental build targeting firmware 8.20 and only the exact game ID/version listed. Other firmware is rejected by this build.",
+    "installLocation": "/data/PSN-HUB/DoomDarkAges/",
+    "controls": "L3 + Square opens/closes. D-pad Up/Down navigates, Cross selects, Circle goes back. Opening the menu pauses the game.",
+    "instructions": "Run DOOM: The Dark Ages PPSA20560 v01.009.000 in gameplay first, then press SEND. Wait up to 30 seconds for the welcome notification. Open/close with L3 + Square. The game is paused while this menu is open and resumes on close. The single ELF creates its own log/lock folder. No manual folders, artwork downloads, web server, HEN stack or ps5debug helper are needed. Do not send duplicate loaders. Restart the game before switching builds; reboot before replacing a resident overlay. Diagnostics: menu.log in the install directory and /system_tmp/psnhub_doomdarkages_shellui.log. Disable Untouchable (Player) for the shield-deflection tutorial. Infinite Gold & Ruby updates when spent.",
+    "uninstall": "Close the game and restart the console to remove the resident overlay. The private log/lock directory may then be deleted."
   }
 }
