@@ -8,10 +8,39 @@
     "changelog": "https://github.com/cragson/ps5-hen/blob/master/CHANGELOG.md",
     "instructions": "Start elfldr using a compatible exploit, close the exploit application, then send the HEN and wait for its notification.",
     "firmware": {
-      "1.xx": ["1.00", "1.01", "1.02", "1.05", "1.10", "1.11", "1.12", "1.13", "1.14"],
-      "2.xx": ["2.00", "2.20", "2.25", "2.26", "2.30", "2.50", "2.70"],
-      "3.xx": ["3.00", "3.10", "3.20", "3.21"],
-      "4.xx": ["4.00", "4.02", "4.03", "4.50", "4.51"]
+      "1.xx": [
+        "1.00",
+        "1.01",
+        "1.02",
+        "1.05",
+        "1.10",
+        "1.11",
+        "1.12",
+        "1.13",
+        "1.14"
+      ],
+      "2.xx": [
+        "2.00",
+        "2.20",
+        "2.25",
+        "2.26",
+        "2.30",
+        "2.50",
+        "2.70"
+      ],
+      "3.xx": [
+        "3.00",
+        "3.10",
+        "3.20",
+        "3.21"
+      ],
+      "4.xx": [
+        "4.00",
+        "4.02",
+        "4.03",
+        "4.50",
+        "4.51"
+      ]
     }
   },
   "Hens/etaHEN-LightneingMods/etaHEN-2.5B.bin": {
@@ -32,8 +61,15 @@
     "project": "https://github.com/aydencharles/onionHEN",
     "changelog": "https://github.com/aydencharles/onionHEN/releases/tag/v0.9.0",
     "instructions": "After a cold boot, jailbreak and start external elfldr on port 9021. Send OnionHEN.elf once and wait for startup. Do not load it alongside etaHEN or other hotkey injectors. OnionHEN uses /data/OnionHEN/cheats; this site's cheat installer continues to target /data/etaHEN/cheats.",
-    "firmwareRanges": [{"min":"4.03","max":"13.60"}],
-    "firmwareConditional": ["5.50"],
+    "firmwareRanges": [
+      {
+        "min": "4.03",
+        "max": "13.60"
+      }
+    ],
+    "firmwareConditional": [
+      "5.50"
+    ],
     "compatibilityNote": "Upstream adds 13.00–13.60 to the earlier 4.03–12.70 support range; support on 5.50 is conditional. The local ELF matches the SHA-256 published for v0.9.0."
   },
   "Emulators/PS5SX2/PS5SX2Installer.elf": {
@@ -44,9 +80,18 @@
     "project": "https://github.com/Swordpdf/PS5SX2",
     "changelog": "https://github.com/Swordpdf/PS5SX2/releases/tag/vk-285-190",
     "expectedSha256": "efdec4f8d968ef4a7c1880e75d26b96d212a042a6c208de46f0a859609f6224c",
-    "firmwareRanges": [{"min":"1.00","max":"13.60"}],
+    "firmwareRanges": [
+      {
+        "min": "1.00",
+        "max": "13.60"
+      }
+    ],
     "compatibilityNote": "Upstream reports testing through 13.60. USB keyboard/mouse support has limitations on 11.x and 12.00; this does not describe controller compatibility.",
-    "requirements": ["Jailbroken PS5 with kstuff and ShadowMountPlus.","Load the PS5SX2 helper appropriate to your ShadowMountPlus version.","Internet access for the installer download."],
+    "requirements": [
+      "Jailbroken PS5 with kstuff and ShadowMountPlus.",
+      "Load the PS5SX2 helper appropriate to your ShadowMountPlus version.",
+      "Internet access for the installer download."
+    ],
     "installLocation": "/data/homebrew/PPSA99203/",
     "bios": "Use your own dumped PS2 BIOS in /data/PCSX2/bios. The bundled OpenPS2BIOS is experimental.",
     "games": "Place your game backups in /data/PCSX2/games (.iso, .chd, .cso or .zso).",
@@ -60,18 +105,26 @@
     "release": "Bundled build; version not declared",
     "project": "https://github.com/RaringM/ps5-gtav-menu",
     "changelog": "https://github.com/RaringM/ps5-gtav-menu/releases",
-    "gameCompatibility": ["PPSA04264 · 01.005.000 (US; selection untested upstream)", "PPSA04264 · 01.010.002 (US)", "PPSA04263 · 01.010.002 (EU)"],
+    "gameCompatibility": [
+      "PPSA04264 · 01.005.000 (US; selection untested upstream)",
+      "PPSA04264 · 01.010.002 (US)",
+      "PPSA04263 · 01.010.002 (EU)"
+    ],
     "compatibilityNote": "Targets documented by the project; confirm the bundled build matches your game. Story Mode only.",
     "description": "A GTA V mod-menu daemon. Send the ELF before starting GTA V, then press R1 + D-pad Left to open the menu.",
     "instructions": "The daemon includes its workers; no separate worker upload is needed."
   },
   "ModMenus/PSN-HUB/PSN-HUB-GTAV-Menu.elf": {
     "title": "PSN-HUB | GTA V",
-    "author": "PSN-HUB · ItssJustAaron",
+    "author": "ItssJustAaron",
     "release": "PSN-HUB Edition 1.8",
     "expectedSha256": "f155487fa0d591ba817cd0faee174889e8df73262bc3d167de86d33f499477d7",
     "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/PSN-HUB",
-    "gameCompatibility": ["PPSA04264 · 01.005.000 (US; selection untested upstream)", "PPSA04264 · 01.010.002 (US)", "PPSA04263 · 01.010.002 (EU)"],
+    "gameCompatibility": [
+      "PPSA04264 · 01.005.000 (US; selection untested upstream)",
+      "PPSA04264 · 01.010.002 (US)",
+      "PPSA04263 · 01.010.002 (EU)"
+    ],
     "compatibilityNote": "GTA V Enhanced Story Mode. Mission skip actions are enabled for the EU disc build PPSA04263 01.010.002.",
     "description": "GTA V Enhanced Story Mode tools in a purple PSN-HUB panel with the original site mascot in the banner when the PSN-HUB Brand pack is loaded, lime selection and navigation bars, a leaf watermark on the main menu, and a Missions section.",
     "controls": "R1 + D-pad Left opens or hides the menu. Use the D-pad to browse and adjust, Cross to select, and Circle to go back.",
@@ -85,7 +138,7 @@
     "description": "GTA VI Story Mode menu in the approved compact PSN-HUB style: regular white text, tighter rows, small embedded mascot, purple panels, lime selection, and author/version/control footer. Built from OpenLeonidaLoader.",
     "project": "https://github.com/bizkut/OpenLeonidaLoader",
     "gameCompatibility": [
-      "PPSA38500 \u00b7 01.002.001 (displayed as 1.02)"
+      "PPSA38500 · 01.002.001 (displayed as 1.02)"
     ],
     "requirements": [
       "Jailbroken PS5 with elfldr and Manager running.",
@@ -94,7 +147,7 @@
     ],
     "controls": "L3 + Square opens or closes the menu.",
     "instructions": "SEND downloads and verifies both ELFs, then sends the ps5debug-NG helper before the menu. The menu waits up to 30 seconds for the helper. No artwork or menu folders are required. Fully close and restart GTA VI before switching menu builds. If an older ps5debug is already running, restart the console and use this setup so the compatible helper can start.",
-    "compatibilityNote": "Targets the game build listed above. Console testing of this PSN-HUB build is pending.",
+    "compatibilityNote": "Targets the exact GTA VI game ID/version listed above.",
     "setupFiles": [
       {
         "path": "payloads/ps5debug-NG_v1.3.3.elf",
@@ -110,18 +163,18 @@
   "ModMenus/BO2/PSN-HUB-BO2-Zombies.elf": {
     "title": "PSN-HUB | BO2 ZOMBIES",
     "author": "ItssJustAaron",
-    "release": "1.0 \u00b7 Game 01.010.000",
+    "release": "1.0 · Game 01.010.000",
     "expectedSha256": "3d01451ff72ad0be6d3371b94c4108a74d62a26f1634e0673266aacc19de229b",
     "description": "PSN-HUB purple and lime Zombies menu with Self, Weapons, Zombies, Teleport and Game pages. One ELF prepares the required files automatically.",
     "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/BO2",
     "gameCompatibility": [
-      "Native PS5 Black Ops II Zombies \u00b7 PPSA34502 \u00b7 01.010.000 only"
+      "Native PS5 Black Ops II Zombies · PPSA34502 · 01.010.000 only"
     ],
     "requirements": [
       "Jailbroken PS5 with kstuff and an ELF loader on port 9021.",
       "Use local/offline Zombies on the exact game build listed."
     ],
-    "compatibilityNote": "PSN-HUB console testing is pending, including firmware 8.20 with legacyJB. Other game IDs/versions are not supported by this build.",
+    "compatibilityNote": "Use only native PS5 PPSA34502 v01.010.000. Other game IDs/versions are not supported by this build.",
     "installLocation": "/data/PSN-HUB/BO2-Zombies/",
     "controls": "Double-tap melee (R3 on the default layout) to open/close in a match. D-pad Up/Down browses, Right selects, Left goes back.",
     "instructions": "Fully close BO2 and any other BO2 menu loader, then press SEND. The single ELF installs its embedded compiled script and prepares its directory automatically. Wait for the ready notification, then launch BO2 and enter Zombies within five minutes. No separate script upload, Windows tool, ps5debug helper or installer app is required. Loader log: /data/PSN-HUB/BO2-Zombies/loader.log.",
@@ -130,19 +183,19 @@
   "ModMenus/RDR2/PSN-HUB-RDR2-Menu.elf": {
     "title": "PSN-HUB | RDR2",
     "author": "ItssJustAaron",
-    "release": "Experimental 0.1 \u00b7 Game 1.32",
+    "release": "Experimental 0.1 · Game 1.32",
     "expectedSha256": "49ad70a7022ae7bd6673f1db619c2c4e81776b2a27ed926c8686435b921bfac9",
     "description": "Custom PSN-HUB purple and lime menu with Player, Weapon Options, Horse Options, Money, Weather & Time and Settings pages. One ELF installs its plugin and private loader configuration.",
     "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/RDR2",
     "notices": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Notices/RDR2",
     "gameCompatibility": [
-      "PS4 RDR2 on PS5 \u00b7 EU CUSA08519 \u00b7 1.32 (APP_VER 01.32) only"
+      "PS4 RDR2 on PS5 · EU CUSA08519 · 1.32 (APP_VER 01.32) only"
     ],
     "requirements": [
       "Jailbroken PS5 with kstuff and ELF loader on port 9021.",
       "Use the EU PS4 game in backward compatibility and enter Story Mode."
     ],
-    "compatibilityNote": "Experimental PS5 port; console testing is pending, including 8.20 legacyJB. Exact game ID/version and hook-prologue guards are enabled. This is not a confirmed working console release.",
+    "compatibilityNote": "Experimental PS5 port for EU CUSA08519 v1.32 in backward compatibility. Other game IDs/versions are not supported by this build.",
     "installLocation": "/data/PSN-HUB/RDR2/",
     "controls": "R1 + Circle opens/closes. D-pad navigates and adjusts, Cross selects, Circle goes back.",
     "instructions": "Fully close RDR2 and any other RDR2 loader, then SEND. Wait for the ready notification, start RDR2 within five minutes and enter Story Mode. The loader waits 30 seconds after detecting the executable before trying the plugin. Plugin and configuration files are prepared automatically. No separate Windows tool, ps5debug helper or HEN stack is started by this entry. Diagnostics: loader.log and menu.log under the install directory. Restart the game before switching builds."
