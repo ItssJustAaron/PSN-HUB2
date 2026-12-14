@@ -81,7 +81,7 @@
     "title": "PSN-HUB | GTA VI",
     "author": "ItssJustAaron",
     "release": "1.02",
-    "expectedSha256": "792b22cb8033e8d147aac8c84a7a88df0e27f2447758fbd50badf11b5a717453",
+    "expectedSha256": "4c10542abafe8357d6e116c5b310367dc5473184cab57a6bc9348055874a1df8",
     "description": "GTA VI Story Mode menu in the approved compact PSN-HUB style: regular white text, tighter rows, small embedded mascot, purple panels, lime selection, and author/version/control footer. Built from OpenLeonidaLoader.",
     "project": "https://github.com/bizkut/OpenLeonidaLoader",
     "gameCompatibility": [
