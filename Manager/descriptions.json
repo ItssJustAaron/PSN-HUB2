@@ -126,5 +126,25 @@
     "controls": "Double-tap melee (R3 on the default layout) to open/close in a match. D-pad Up/Down browses, Right selects, Left goes back.",
     "instructions": "Fully close BO2 and any other BO2 menu loader, then press SEND. The single ELF installs its embedded compiled script and prepares its directory automatically. Wait for the ready notification, then launch BO2 and enter Zombies within five minutes. No separate script upload, Windows tool, ps5debug helper or installer app is required. Loader log: /data/PSN-HUB/BO2-Zombies/loader.log.",
     "notices": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Notices/BO2"
+  },
+  "ModMenus/RDR2/PSN-HUB-RDR2-Menu.elf": {
+    "title": "PSN-HUB | RDR2",
+    "author": "ItssJustAaron",
+    "release": "Experimental 0.1 \u00b7 Game 1.32",
+    "expectedSha256": "49ad70a7022ae7bd6673f1db619c2c4e81776b2a27ed926c8686435b921bfac9",
+    "description": "Custom PSN-HUB purple and lime menu with Player, Weapon Options, Horse Options, Money, Weather & Time and Settings pages. One ELF installs its plugin and private loader configuration.",
+    "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/RDR2",
+    "notices": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Notices/RDR2",
+    "gameCompatibility": [
+      "PS4 RDR2 on PS5 \u00b7 EU CUSA08519 \u00b7 1.32 (APP_VER 01.32) only"
+    ],
+    "requirements": [
+      "Jailbroken PS5 with kstuff and ELF loader on port 9021.",
+      "Use the EU PS4 game in backward compatibility and enter Story Mode."
+    ],
+    "compatibilityNote": "Experimental PS5 port; console testing is pending, including 8.20 legacyJB. Exact game ID/version and hook-prologue guards are enabled. This is not a confirmed working console release.",
+    "installLocation": "/data/PSN-HUB/RDR2/",
+    "controls": "R1 + Circle opens/closes. D-pad navigates and adjusts, Cross selects, Circle goes back.",
+    "instructions": "Fully close RDR2 and any other RDR2 loader, then SEND. Wait for the ready notification, start RDR2 within five minutes and enter Story Mode. The loader waits 30 seconds after detecting the executable before trying the plugin. Plugin and configuration files are prepared automatically. No separate Windows tool, ps5debug helper or HEN stack is started by this entry. Diagnostics: loader.log and menu.log under the install directory. Restart the game before switching builds."
   }
 }
