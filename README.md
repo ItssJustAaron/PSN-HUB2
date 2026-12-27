@@ -14,7 +14,7 @@ PSN-HUB is a Relapse jailbreak host for supported PS5 firmware. After jailbreak,
 
 1. On a supported PS5, open the [PSN-HUB jailbreak page](https://itssjustaaron.github.io/PSN-HUB2/).
 2. If you have used an older build, choose **Check Site Update** and follow the page status before choosing **Jailbreak Now**. Fully restart the PS5 first if an older Manager is still running.
-3. After jailbreak, the page sends the Manager ELF automatically and opens its dashboard once it is reachable.
+3. After jailbreak, the page sends the Manager ELF automatically and leaves the dashboard closed. Select **Open Manager** when ready or use the displayed address on your local network.
 4. To use Manager on another device, open `http://<PS5-IP>:8085/` from a phone or computer on the same trusted local network.
 
 If a transfer fails, follow the retry instructions on the jailbreak page. If the dashboard still looks old, check the native engine and loaded UI versions in Manager's maintenance panel. Manager serves HTTP on port **8085**, and elfldr receives payloads on port **9021**. Keep both services on your local network.

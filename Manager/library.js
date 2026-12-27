@@ -1,7 +1,7 @@
 /* Manager library UI. File transfers use the native PS5 Manager API. */
 (function () {
   'use strict';
-  const UI_RELEASE = '2026.12.14.7';
+  const UI_RELEASE = '2026.12.14.8';
   const $ = id => document.getElementById(id);
   const state = {catalog: null, page: 0, pageSize: 24, groups: [], transfer: null, manager: false, preview: false, firmware: '', firmwareSource: '', showIncompatible: false, backend: {}, destination: 'etahen', connectionError: '', publishedBuild: null, inventory: null};
   function element(tag, text, className) {
@@ -63,8 +63,12 @@
     }
     function resize() {
       width = window.innerWidth; height = window.innerHeight;
-      const ratio = Math.min(window.devicePixelRatio || 1,1.5);
-      canvas.width = Math.round(width*ratio); canvas.height = Math.round(height*ratio); ctx.setTransform(ratio,0,0,ratio,0,0);
+      // Bound the decorative canvas independently of display density.
+      const ratio = Math.min(window.devicePixelRatio || 1,1,960/Math.max(1,width),540/Math.max(1,height));
+      const w=Math.max(1,Math.floor(width*ratio)), h=Math.max(1,Math.floor(height*ratio));
+      if(canvas.width!==w)canvas.width=w;
+      if(canvas.height!==h)canvas.height=h;
+      ctx.setTransform(ratio,0,0,ratio,0,0);
       leaves = Array.from({length:width<700?10:20},()=>({x:Math.random()*width,y:Math.random()*height,scale:.25+Math.random()*.45,angle:Math.random()*Math.PI*2,speed:10+Math.random()*16,spin:(Math.random()-.5)*.18,alpha:.22+Math.random()*.35}));
       resume();
     }

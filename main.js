@@ -62,9 +62,8 @@
         let ready=false;
         try { ready=typeof options.ready==='function' && await options.ready(); } catch (_) {}
         if (ready) {
-          options.status('Manager is ready. Opening dashboard?');
-          try { options.navigate(address); return {bytes, opened:true}; }
-          catch (_) { options.status('Manager is ready. Use Open Manager to open its dashboard.'); return {bytes, opened:false}; }
+          options.status('Manager is ready. Use Open Manager or visit ' + address);
+          return {bytes, opened:false};
         }
         if(attempt<39)await pause(500);
       }

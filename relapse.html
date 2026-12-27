@@ -380,7 +380,7 @@ function buildPayloadMenu() {
     status.textContent = "ELF Loader active on 127.0.0.1:9021";
     const help = document.createElement("p");
     help.className = "payload-help";
-    help.textContent = "Manager starts automatically after the jailbreak. Payloads, HENs and cheats are managed from its dashboard.";
+    help.textContent = "Manager starts in the background. Select Open Manager when you want the dashboard.";
     const openManager = document.createElement('a');
     openManager.textContent = 'Open Manager'; openManager.hidden = true;
     openManager.className = 'payload-help'; openManager.style.color = '#39ff14';
@@ -432,8 +432,7 @@ function buildPayloadMenu() {
                 const result = await window.startManagerFlow({
                     send: window.__sendPayload, ready: window.__managerReady,
                     address: window.__managerAddress,
-                    status: message => { status.textContent = message; },
-                    navigate: address => { location.href = address; }
+                    status: message => { status.textContent = message; }
                 });
                 const n = result.bytes;
                 a.classList.remove("sending", "failed");
