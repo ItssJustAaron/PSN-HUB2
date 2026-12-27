@@ -1,7 +1,7 @@
 /* Manager library UI. File transfers use the native PS5 Manager API. */
 (function () {
   'use strict';
-  const UI_RELEASE = '2026.12.14.5';
+  const UI_RELEASE = '2026.12.14.7';
   const $ = id => document.getElementById(id);
   const state = {catalog: null, page: 0, pageSize: 24, groups: [], transfer: null, manager: false, preview: false, firmware: '', firmwareSource: '', showIncompatible: false, backend: {}, destination: 'etahen', connectionError: '', publishedBuild: null, inventory: null};
   function element(tag, text, className) {
@@ -834,13 +834,14 @@
   payloadLibrary.hidden=true;
   const payloadCards=element('div');payloadCards.id='payload-library';payloadLibrary.append(payloadCards);$('panel-payloads').prepend(payloadLibrary);
   let saveControls=null;
-  function fillSaveGameHeading(node, title, detail, item) {
+  function fillSaveGameHeading(node, title, detail, item, installed=false) {
     const metadata=state.catalog?.games?.[title];
     const name=item?.name||metadata?.name;
     const icon=element('span',title.slice(0,4),'save-game-icon');
     const cover=metadata?.cover && /^Manager\/covers\/(?:CUSA|PPSA)\d{5}\.(?:jpg|png|webp)$/.test(metadata.cover)
       ?repositoryBase+metadata.cover:null;
-    const nativeIcon=item?.hasIcon===true?'/api/saves/icon?title='+encodeURIComponent(title):null;
+    const nativeIcon=installed?'/api/installed/icon?title='+encodeURIComponent(title):
+      item?.hasIcon===true?'/api/saves/icon?title='+encodeURIComponent(title):null;
     if(nativeIcon||cover){
       const img=element('img');img.alt='';img.loading='lazy';
       img.addEventListener('error',()=>{
@@ -1190,21 +1191,47 @@
       for(const item of titles){
         if(!(item.name+' '+item.id).toLowerCase().includes(filter))continue;
         const detail=element('details',undefined,'card');
-        detail.append(element('summary',item.name+' · '+item.id),element('p','/user/app/'+item.id,'path'),
-          element('p','PS5 will uninstall the title and its install files for all users. Manager leaves saves and separate data folders alone.','hint'),
-          action('Uninstall…',()=>load(item),'danger'));
+        const summary=element('summary',undefined,'save-game-heading');
+        fillSaveGameHeading(summary,item.id,item.id,item,true);
+        detail.append(summary,element('p','/user/app/'+item.id,'path'),
+          element('p','ShadowMount+ can reinstall a title while its source exists. To remove the original folder or image, review the source first. Close the game and back up anything you want to keep.','hint'),
+          action('Review ShadowMount+ source…',()=>load(item,true),'secondary'),
+          action('Uninstall only…',()=>load(item),'danger'));
         list.append(detail);
       }
       if(!list.children.length)list.append(element('p',filter?'No matching titles.':'No eligible installations found.','empty'));
     }
-    async function load(item){
+    async function deleteSource(item,query){
+      status.textContent='Checking ShadowMount+ for '+item.name+'…';
+      const {path}=await saveJSON('/api/installed/source-code'+query,true);
+      if(typeof path!=='string'||!path.startsWith('/'))throw Error('No source confirmed.');
+      const pin=window.prompt('Permanently delete the original ShadowMount+ folder or image for '+item.name+' ('+item.id+')?\n\n'+path+'\n\nThis cannot be undone. Enter the six-digit PS5 code within 60 seconds or cancel.');
+      if(!/^[0-9]{6}$/.test(pin||''))return '';
+      status.textContent='Waiting for ShadowMount+ to delete '+path+'…';
+      let job=await saveJSON('/api/installed/source-delete'+query+'&code='+pin,true);
+      const jobId=job.job_id;
+      for(let attempt=0;attempt<60;attempt++){
+        if(job.status!==0||!jobId||job.job_id!==jobId||job.operation!=='delete'||job.title_id!==item.id||job.source_missing||(job.source&&job.source!==path))break;
+        if(!job.active){
+          if(job.state==='completed')return 'ShadowMount+ deleted '+path+'. ';
+          break;
+        }
+        await new Promise(resolve=>setTimeout(resolve,1500));
+        job=await saveJSON('/api/installed/source-status'+query,true);
+      }
+      return 'Deletion unverified. Check ShadowMount+ Library before retrying. ';
+    }
+    async function load(item,source=false){
       if(busy)return;
       if(state.preview||!state.manager){status.textContent='Connect to the live PS5 Manager to see installed titles.';return;}
-      if(item&&!window.confirm('Uninstall '+item.name+' ('+item.id+') for all users? This removes the install folder. Request a code on your PS5?'))return;
+      if(item&&!source&&!window.confirm('Uninstall '+item.name+' ('+item.id+') for all users? ShadowMount+ sources will remain and may reinstall. Request a code on your PS5?'))return;
       busy=refresh.disabled=search.disabled=true;
       let note='';
       try{
-        if(item){
+        if(item&&source){
+          note=await deleteSource(item,'?id='+encodeURIComponent(item.id));
+          if(!note){status.textContent='Cancelled. No source deletion requested.';return;}
+        }else if(item){
           const query='?id='+encodeURIComponent(item.id);
           status.textContent='Requesting a code on your PS5…';
           const challenge=await saveJSON('/api/installed/code'+query,true);
@@ -1214,14 +1241,14 @@
           status.textContent='Uninstalling '+item.name+'…';
           const result=await saveJSON('/api/installed/remove'+query+'&code='+pin,true);
           if(result.code!==0)throw Error('PS5 declined the uninstall (code '+result.code+').');
-          note=result.folder===0?item.name+' install folder removed. ':'PS5 accepted the uninstall. Folder removal unverified. ';
+          note=(result.folder===0?item.name+' install folder removed. ':'PS5 accepted the uninstall. Folder removal unverified. ')+'ShadowMount+ sources were left in place. ';
         }
         status.textContent=note+'Reading installations…';
         const data=await saveJSON('/api/installed');
         titles=data.items;render();status.textContent=note+titles.length+' installed';
       }catch(error){
         titles=[];list.replaceChildren();
-        status.textContent=note+error.message+' Refresh to check the current list. Requires an updated Manager ELF.';
+        status.textContent=note+error.message+' Refresh to check the current list.';
       }finally{busy=refresh.disabled=search.disabled=false;}
     }
     search.addEventListener('input',render);

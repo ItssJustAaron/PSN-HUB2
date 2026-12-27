@@ -27,6 +27,7 @@ void hub_saves_init(int);
 int hub_save_title(const char *, const char *, const char *);
 int hub_save_list(Buffer *);
 int hub_save_icon(const char *);
+int hub_title_icon(const char *);
 int hub_save_files(int, Buffer *);
 int hub_save_snapshot(const char *);
 int hub_save_backup(int, const char *, char [80]);

@@ -19,13 +19,16 @@ static int valid_user(const char *s){if(strlen(s)!=8)return 0;for(int i=0;i<8;i+
 static const char *save_folder(const char *s){return !strcmp(s,"ps5")?"savedata_prospero":!strcmp(s,"ps4")?"savedata":NULL;}
 static int valid_title(const char *s){if(strlen(s)!=9||(strncmp(s,"PPSA",4)&&strncmp(s,"CUSA",4)))return 0;for(int i=4;i<9;i++)if(s[i]<'0'||s[i]>'9')return 0;return 1;}
 int hub_save_icon(const char *title){
-    if(!valid_title(title))return -1;
+    return valid_title(title)?hub_title_icon(title):-1;
+}
+int hub_title_icon(const char *title){
+    if(strlen(title)!=9 || strspn(title,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")!=9)return -1;
 #ifdef HUB_HOST_TEST
     return -1;
 #else
-    const char *roots[]={"/user/appmeta","/system_data/priv/appmeta","/system_data/priv/mms/appmeta"};
+    const char *roots[]={"/user/appmeta","/system_data/priv/appmeta","/system_data/priv/mms/appmeta","/user/app"};
     for(size_t i=0;i<sizeof(roots)/sizeof(*roots);i++){
-        char path[128];snprintf(path,sizeof(path),"%s/%s",roots[i],title);
+        char path[128];snprintf(path,sizeof(path),"%s/%s%s",roots[i],title,!strcmp(roots[i],"/user/app")?"/sce_sys":"");
         int dir=hub_open_path(path,0);if(dir<0)continue;
         int fd=openat(dir,"icon0.png",O_RDONLY|O_NOFOLLOW|O_NONBLOCK);close(dir);
         if(fd>=0)return fd;

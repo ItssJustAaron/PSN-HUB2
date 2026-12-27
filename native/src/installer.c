@@ -119,6 +119,15 @@ static const char *uninstall_title(Buffer *b,const char *id,const char *code){
 }
 #endif
 
+int hub_installed_icon(const char *id){
+#if defined(HUB_HOST_TEST) || defined(HUB_UNIFIED_PREVIEW)
+    (void)id;
+    return -1;
+#else
+    return user_title(id) && install_folder(id)==1?hub_title_icon(id):-1;
+#endif
+}
+
 const char *hub_installed(Buffer *b,const char *id,const char *code){
 #if defined(HUB_HOST_TEST) || defined(HUB_UNIFIED_PREVIEW)
     (void)b;(void)id;(void)code;
@@ -149,5 +158,112 @@ done:
     if(db)sqlite3_close(db);
     if(error || !id)return error;
     return uninstall_title(b,id,code);
+#endif
+}
+
+#if !defined(HUB_HOST_TEST) && !defined(HUB_UNIFIED_PREVIEW)
+#include <sys/socket.h>
+#include <sys/time.h>
+
+/* Fixed loopback operations only. ShadowMount owns the source and filesystem checks. */
+static int shadow_request(Buffer *out,const char *op,const char *payload){
+    int fd=hub_shadow_connect();
+    if(fd<0)return -1;
+    struct timeval timeout={5,0};
+    setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&timeout,sizeof(timeout));
+    char request[512];
+    int n=snprintf(request,sizeof(request),"POST /api/v1/games/%s HTTP/1.1\r\nHost: 127.0.0.1:10101\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: %zu\r\n\r\n%s",op,strlen(payload),payload);
+    int ok=-1;
+    if(n>0 && (size_t)n<sizeof(request) && !hub_write(fd,request,(size_t)n)){
+        char chunk[4097];
+        while(out->len<262144 && !out->failed){
+            ssize_t got=read(fd,chunk,sizeof(chunk)-1);
+            if(got<0 && errno==EINTR)continue;
+            if(got<=0 || memchr(chunk,0,(size_t)got))break;
+            chunk[got]=0;
+            buf_add(out,"%s",chunk);
+            if(out->failed)break;
+            char *body=strstr(out->data,"\r\n\r\n");
+            if(!body)continue;
+            if(strncmp(out->data,"HTTP/1.1 2",10) && strncmp(out->data,"HTTP/1.0 2",10))break;
+            char *length=strstr(out->data,"\r\nContent-Length:");
+            if(length && length<body && strtoul(length+17,NULL,10)>out->len-(size_t)(body+4-out->data))continue;
+            body+=4;
+            char *end=out->data+out->len;
+            while(end>body && strchr(" \r\n\t",end[-1]))end--;
+            if(end>body && end[-1]=='}' && *body=='{'){
+                out->len=(size_t)(end-body);
+                memmove(out->data,body,out->len);
+                out->data[out->len]=0;
+                ok=0;
+                break;
+            }
+        }
+    }
+    close(fd);
+    return ok;
+}
+
+static int shadow_info(sqlite3 *db,const char *id,char *quoted,size_t cap){
+    char request[64];
+    snprintf(request,sizeof(request),"{\"title_id\":\"%s\"}",id);
+    Buffer response={0};
+    sqlite3_stmt *s=NULL;
+    int result=-1;
+    const char *sql="SELECT json_quote(json_extract(?1,'$.path')) WHERE json_extract(?1,'$.status')=0"
+        " AND json_extract(?1,'$.title_id')=?2 AND json_extract(?1,'$.source_type') IN ('folder','image')"
+        " AND coalesce(json_extract(?1,'$.installed_pkg'),0)=0 AND coalesce(json_extract(?1,'$.can_manage_source'),1)=1"
+        " AND json_extract(?1,'$.path') GLOB '/*/?*'";
+    if(!shadow_request(&response,"info",request) && sqlite3_prepare_v2(db,sql,-1,&s,NULL)==SQLITE_OK){
+        sqlite3_bind_text(s,1,response.data,-1,SQLITE_STATIC);
+        sqlite3_bind_text(s,2,id,-1,SQLITE_STATIC);
+        if(sqlite3_step(s)==SQLITE_ROW){
+            const char *path=(const char *)sqlite3_column_text(s,0);
+            if(path && strlen(path)<cap){strcpy(quoted,path);result=0;}
+        }
+    }
+    sqlite3_finalize(s);
+    buf_free(&response);
+    return result;
+}
+#endif
+
+const char *hub_shadow(Buffer *out,const char *id,const char *code,int status){
+#if defined(HUB_HOST_TEST) || defined(HUB_UNIFIED_PREVIEW)
+    (void)out;(void)id;(void)code;(void)status;
+    return "Source removal requires the live PS5 Manager";
+#else
+    static char pending[10],pin[7],source[4096];
+    static time_t issued;
+    struct timespec now;
+    if(!user_title(id) || clock_gettime(CLOCK_MONOTONIC,&now))return "Invalid source request";
+    if(status)return shadow_request(out,"storage/status","{}")?"Check deletion status in ShadowMount+":NULL;
+    if(code){
+        int valid=!strcmp(pending,id) && now.tv_sec-issued<60 && !strcmp(code,pin);
+        pending[0]=0;
+        if(!valid)return "Invalid or expired source deletion code";
+    }else if(issued && now.tv_sec-issued<10)return "Wait ten seconds before requesting another code";
+    char path[4096];
+    sqlite3 *db=NULL;
+    int found=sqlite3_open_v2("/system_data/priv/mms/app.db",&db,SQLITE_OPEN_READONLY,NULL)==SQLITE_OK &&
+        exists(db,id) && install_folder(id)==1 && !shadow_info(db,id,path,sizeof(path));
+    if(db)sqlite3_close(db);
+    if(!found)return "No manageable folder or image confirmed. Check ShadowMount+ Library on port 10101.";
+    if(code){
+        if(strcmp(source,path))return "Source changed. Review it again.";
+        char payload[80];
+        snprintf(payload,sizeof(payload),"{\"title_id\":\"%s\",\"confirm\":true}",id);
+        return shadow_request(out,"delete",payload)?"Deletion unverified. Check ShadowMount+ before retrying.":NULL;
+    }
+    InstallNotice notice={0};
+    issued=now.tv_sec;
+    pending[0]=0;
+    snprintf(pin,sizeof(pin),"%06u",(unsigned)arc4random_uniform(1000000));
+    snprintf(notice.message,sizeof(notice.message),"PSN-HUB: Permanently DELETE source for %s? Code %s expires in 60 seconds.",id,pin);
+    if(sceKernelSendNotificationRequest(0,&notice,sizeof(notice),0))return "Cannot display source deletion code";
+    strcpy(pending,id);
+    strcpy(source,path);
+    buf_add(out,"{\"path\":%s}",source);
+    return NULL;
 #endif
 }

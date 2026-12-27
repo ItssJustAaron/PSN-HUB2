@@ -98,6 +98,7 @@ static int connect_local(unsigned port){
  int sock=socket(AF_INET,SOCK_STREAM,0);if(sock<0)return -1;struct timeval timeout={10,0};setsockopt(sock,SOL_SOCKET,SO_SNDTIMEO,&timeout,sizeof(timeout));struct sockaddr_in a;memset(&a,0,sizeof(a));a.sin_family=AF_INET;a.sin_port=htons((uint16_t)port);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
  if(connect(sock,(struct sockaddr *)&a,sizeof(a))<0){close(sock);return -1;}return sock;
 }
+int hub_shadow_connect(void){return connect_local(10101);}
 static int start_embedded(const unsigned char *data,size_t size){
  int sock=connect_local(loader_port);if(sock<0)return -1;
  int result=hub_write(sock,data,size);close(sock);return result;
@@ -172,6 +173,14 @@ static void handle(int fd,Request *r) {
     if(get&&!strcmp(path,"/api/installed")){
       const char *failure=hub_installed(&b,NULL,NULL);
       if(failure){buf_free(&b);error_reply(fd,500,failure);return;}
+    }else if(post&&(!strcmp(path,"/api/installed/source-code")||!strcmp(path,"/api/installed/source-delete")||!strcmp(path,"/api/installed/source-status"))){
+      char id[16],code[16];
+      int deleting=!strcmp(path,"/api/installed/source-delete");
+      if(query(r,"id",id,sizeof(id))!=1||(deleting&&query(r,"code",code,sizeof(code))!=1)){
+        error_reply(fd,400,"Missing title or confirmation code");return;
+      }
+      const char *failure=hub_shadow(&b,id,deleting?code:NULL,!strcmp(path,"/api/installed/source-status"));
+      if(failure){buf_free(&b);error_reply(fd,400,failure);return;}
     }else if(post&&(!strcmp(path,"/api/installed/code")||!strcmp(path,"/api/installed/remove"))){
       char id[16],code[16];
       int remove_title=!strcmp(path,"/api/installed/remove");
@@ -209,8 +218,10 @@ static void handle(int fd,Request *r) {
       else if(!strcmp(operation,"store-apply")||!strcmp(operation,"store-restore")||!strcmp(operation,"store-rename"))hub_store_run(integrated_root,!strcmp(operation,"store-restore"),!strcmp(operation,"store-rename"),&b);
       else{error_reply(fd,400,"Unknown artwork action");return;}
 #endif
-    }else if(get&&!strcmp(path,"/api/saves/icon")){
-      char title[16];int icon=query(r,"title",title,sizeof(title))==1?hub_save_icon(title):-1;
+    }else if(get&&(!strcmp(path,"/api/saves/icon")||!strcmp(path,"/api/installed/icon"))){
+      char title[16];int icon=-1;
+      if(query(r,"title",title,sizeof(title))==1)
+        icon=!strcmp(path,"/api/installed/icon")?hub_installed_icon(title):hub_save_icon(title);
       struct stat st;if(icon<0||fstat(icon,&st)<0||!S_ISREG(st.st_mode)||st.st_size<8||st.st_size>2*1024*1024){if(icon>=0)close(icon);error_reply(fd,404,"Game icon unavailable");return;}
       size_t size=(size_t)st.st_size,used=0;unsigned char *png=malloc(size);
       while(png&&used<size){ssize_t got=read(icon,png+used,size-used);if(got<0&&errno==EINTR)continue;if(got<=0)break;used+=(size_t)got;}
