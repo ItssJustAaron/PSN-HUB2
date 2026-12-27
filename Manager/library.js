@@ -1,7 +1,7 @@
 /* Manager library UI. File transfers use the native PS5 Manager API. */
 (function () {
   'use strict';
-  const UI_RELEASE = '2026.12.13.1';
+  const UI_RELEASE = '2026.12.14.5';
   const $ = id => document.getElementById(id);
   const state = {catalog: null, page: 0, pageSize: 24, groups: [], transfer: null, manager: false, preview: false, firmware: '', firmwareSource: '', showIncompatible: false, backend: {}, destination: 'etahen', connectionError: '', publishedBuild: null, inventory: null};
   function element(tag, text, className) {
@@ -448,7 +448,7 @@
     const notes=element('details',undefined,'release-notes');notes.id='release-notes';notes.open=storeRead('release-seen','')!==UI_RELEASE;
     notes.append(element('summary','What’s new · '+UI_RELEASE));
     const list=element('ul');
-    for(const text of ['The GTA V mod menu can show the original site mascot after the PSN-HUB Brand texture pack is loaded. Missions can arm skip prompts during gameplay on the supported EU disc build.','One PSN-HUB-Manager.elf now includes saves, USB backups, artwork controls and the pinned save engine.','Current console saves and raw downloads are available directly in the Saves tab.','User-uploaded payloads appear in two columns.','Clearer update status and firmware compatibility labels.','Review games, versions, file count and destination before installing.','Cheat search filters and page are remembered in this browser.','Simpler console setup on mobile; advanced settings remain collapsed.','Faster indexed searches and a lighter floating leaf background.'])list.append(element('li',text));
+    for(const text of ['DOOM: The Dark Ages experimental PSN-HUB menu is available for PPSA20560 v01.009.000 with 10 options and the shield tutorial note.','Wolverine, Borderlands 4 and Stellar Blade experimental PSN-HUB menus are available with exact targets, option lists, previews and controls. Borderlands Player Modes include their required master patch.','Ready or Not and Spider-Man 2 experimental PSN-HUB menus are available with exact game targets, full option lists and interactive previews.','Hogwarts Legacy and Black Flag Resynced experimental PSN-HUB menus are now available with exact game targets, controls and included options.','The GTA V mod menu can show the original site mascot after the PSN-HUB Brand texture pack is loaded. Missions can arm skip prompts during gameplay on the supported EU disc build.','One PSN-HUB-Manager.elf now includes saves, USB backups, artwork controls and the pinned save engine.','Current console saves and raw downloads are available directly in the Saves tab.','User-uploaded payloads appear in two columns.','Clearer update status and firmware compatibility labels.','Review games, versions, file count and destination before installing.','Cheat search filters and page are remembered in this browser.','Simpler console setup on mobile; advanced settings remain collapsed.','Faster indexed searches and a lighter floating leaf background.'])list.append(element('li',text));
     notes.append(list,element('p','The main Manager now provides these features directly. Advanced save transforms/imports remain WIP.','hint'),action('Mark as read',()=>{storeWrite('release-seen',UI_RELEASE);notes.open=false;},'secondary'));panel.append(notes);
     $('connection-help').after(panel);
   }
@@ -612,7 +612,7 @@
     if (hidden) container.append(element('p', hidden + ' incompatible item(s) hidden for firmware ' + state.firmware + '. Enable “Show incompatible” to inspect them.', 'compatibility-note'));
     if (!visible.length && !hidden) container.append(element('p', container.id==='emulator-catalog'?'No emulator installer files added yet.':'No payloads available yet.', 'hint'));
     visible.forEach(item => {
-      const isPsnHubGta = item.path === 'Manager/ModMenus/PSN-HUB/PSN-HUB-GTAV-Menu.elf';
+      const isPsnHubGta = item.path === 'Manager/ModMenus/PSN-HUB/PSN-HUB-GTAV-Menu.elf' || item.path === 'Manager/ModMenus/GTA6/PSN-HUB-GTA-VI-Menu.elf';
       const box = element('details', undefined, isPsnHubGta ? 'feature-card hen-card psnhub-gtav-card' : 'feature-card hen-card');
       const summary = element('summary', item.title), content = element('div', undefined, 'hen-card-content');
       if (isPsnHubGta) {
@@ -624,11 +624,13 @@
       }
       content.append(element('p', item.description, 'hint'));
       const support = compatibility(item);
-      summary.append(element('span', support === 'compatible' ? 'Supported · '+state.firmware : support === 'incompatible' ? 'Unsupported · '+state.firmware : 'Unconfirmed', 'compatibility-label '+support));
-      content.append(badge(support === 'compatible' ? 'Supported on firmware ' + state.firmware : support === 'incompatible' ? 'Unsupported on ' + state.firmware + ' — sending blocked' : 'Unconfirmed — check the project requirements before sending', support === 'compatible' ? 'good' : support === 'incompatible' ? 'bad' : '')); 
+      summary.append(element('span', support === 'compatible' ? (item.experimental ? 'Target firmware · '+state.firmware : 'Supported · '+state.firmware) : support === 'incompatible' ? 'Unsupported · '+state.firmware : 'Unconfirmed', 'compatibility-label '+support));
+      content.append(badge(support === 'compatible' ? (item.experimental ? 'Experimental — targets firmware '+state.firmware : 'Supported on firmware ' + state.firmware) : support === 'incompatible' ? 'Unsupported on ' + state.firmware + ' — sending blocked' : 'Unconfirmed — check the project requirements before sending', support === 'compatible' ? 'good' : support === 'incompatible' ? 'bad' : '')); 
       content.append(badge(item.author || 'Author not specified'), badge(item.release || 'Version not specified'), badge(prettySize(item.size)));
+      if (item.experimental) content.append(badge('Experimental build'));
+      if (item.features && item.features.length) { content.append(element('h3', 'Included options')); const list=element('ul');item.features.forEach(text=>list.append(element('li',text)));content.append(list); }
       if (item.firmware) {
-        content.append(element('h3', 'Supported console firmware'));
+        content.append(element('h3', item.experimental ? 'Target console firmware' : 'Supported console firmware'));
         const list = element('ul');
         Object.entries(item.firmware).forEach(([series, versions]) => { const li = element('li', series + ' — '); versions.forEach(version => li.append(element('code', version), ' ')); list.append(li); });
         content.append(list);
@@ -644,6 +646,14 @@
       content.append(element('h3', 'Instructions'), element('p', item.instructions || 'Start a compatible HEN and elfldr, then send this payload.', 'hint'));
       const links = element('div', undefined, 'row');
       if (item.project) links.append(safeLink('Project & documentation', item.project));
+      if (item.source) links.append(safeLink('Corresponding source', item.source));
+      if (item.notices) links.append(safeLink('Licence & source', item.notices));
+      if (item.preview) links.append(safeLink('Preview file', item.preview));
+      for (const helper of item.setupFiles || []) {
+        content.append(element('p', 'Automatic setup: ' + helper.title + ' ' + helper.release + ' by ' + helper.author + ' (' + prettySize(helper.size) + ').', 'hint'));
+        if (helper.project) links.append(safeLink(helper.title + ' release', helper.project));
+        if (helper.source) links.append(safeLink(helper.title + ' source (GPL-3.0)', helper.source));
+      }
       if (item.changelog) links.append(safeLink('Releases / changelog', item.changelog));
       content.append(links);
       content.append(element('p', item.name, 'path'));
@@ -695,12 +705,14 @@
     const background=items.length===1&&/^PSN-HUB-Store-Background(?:-Restore)?\.elf$/.test(items[0].name||'');
     if(background)return [title,items[0].name.includes('-Restore')?'Restore the previous background references saved by this artwork updater.':'Apply the displayed artwork to the already installed PSN-HUB Store shortcut. Both metadata databases are backed up first.','This updates only the Store tile’s background references. Refresh the home screen manually afterward.','Continue?'].join('\n\n');
     const cheats = items.some(item => item.target);
+    const setup = items.some(item => item.setupFiles && item.setupFiles.length);
     const games = [...new Set(items.map(item => item.title || item.name))];
     const versions = [...new Set(items.map(item => item.version).filter(Boolean))];
     return [title, games.slice(0, 6).join(' / ') + (games.length > 6 ? ' / +'+(games.length-6)+' more games' : ''),
       versions.length ? 'Game versions: '+versions.slice(0, 6).join(', ')+(versions.length>6?' …':'') : '',
       'Files: '+items.length+' · '+prettySize(items.reduce((total,item)=>total+(item.size||0),0)),
       cheats ? 'Destination: '+destinationPath(destination) : 'Upload to Manager, then send to elfldr on this PS5.',
+      setup ? 'Load GTA VI into Story Mode gameplay first. Setup sends the debugger helper before the menu. Open the menu with L3 + Square.' : '',
       cheats ? 'Matching files will be replaced.' : 'The payload will run on the console.',
       cheats && $('backup-before-install').checked ? 'A console backup must succeed before any files change.' : '', 'Continue?'].filter(Boolean).join('\n\n');
   }
@@ -709,10 +721,25 @@
     if (/^payloads\/[A-Za-z0-9._-]+\.(?:elf|bin)$/.test(path)) return repositoryBase+path;
     return sourceURL(path);
   }
+  function transferPlan(items) {
+    const planned = [], seen = new Set();
+    for (const item of items) {
+      for (const file of [...(item.setupFiles || []), item]) {
+        if (!seen.has(file.path)) { planned.push(file); seen.add(file.path); }
+      }
+    }
+    return planned;
+  }
   async function startTransfer(items, title, resume = false) {
     if (state.transfer && state.transfer.running) { $('transfer-status').textContent = 'A transfer is already running. Wait or cancel it first.'; $('transfer-panel').scrollIntoView({block: 'nearest'}); return; }
     if (state.preview) { $('catalog-status').textContent = 'Preview only — open Manager at your PS5 address to install or send files.'; return; }
     if (!items.length) return;
+    const orderedSetup = items.some(item => item.setupFiles && item.setupFiles.length) || (resume && state.transfer.entries.some(item => item.setupFiles && item.setupFiles.length));
+    items = transferPlan(items);
+    if (resume) {
+      const completed = new Set(state.transfer.completed.map(item => item.path));
+      items = items.filter(item => !completed.has(item.path));
+    }
     if (items.some(item => !item.target && !canSendName(item.name))) return;
     if (!profileMatchesConsole()) return;
     if(!resume&&items.some(item=>item.target)&&activeProfile.hen==='onionhen'&&state.destination!=='onionhen'&&!confirm('Your profile uses OnionHEN, but this install targets '+destinationPath(state.destination)+'. This native build cannot redirect it to OnionHEN. Continue to the displayed etaHEN directory?'))return;
@@ -729,7 +756,7 @@
       catch(error) { task.running=false; task.message='No files changed: backup failed. '+error.message; updateTransfer(); return; }
     }
     let next = 0, stop = false;
-    const workers = Array.from({length: Math.min(4, items.length)}, async () => {
+    const workers = Array.from({length: Math.min(orderedSetup ? 1 : 4, items.length)}, async () => {
       while (!stop && !task.cancelled && next < items.length) {
         const item = items[next++];
         try {
@@ -768,6 +795,8 @@
     return startTransfer(task.entries.filter(item => !done.has(item.path)), task.title, true);
   }
   async function sendSaved(item) {
+    const menu = state.catalog && state.catalog.modMenus.find(entry => entry.name === item.name);
+    if (menu && menu.setupFiles && menu.setupFiles.length) return startTransfer([menu], menu.title);
     if (!canSendName(item.name)) return;
     if (state.preview) { $('catalog-status').textContent = 'Preview only — no console connected.'; return; }
     if (state.transfer && state.transfer.running) { $('catalog-status').textContent = 'Wait for the current transfer to finish.'; return; }
@@ -800,7 +829,7 @@
   $('cancel-transfer').addEventListener('click', cancelTransfer); $('retry-transfer').addEventListener('click', retryTransfer);
   $('check-connection').addEventListener('click', checkConnection);
   $('retry-library').addEventListener('click', () => { catalogPromise = null; init(); checkConnection(); loadStyle().catch(error => { $('catalog-status').textContent = error.message; }); });
-  window.PSNLibrary = {record, favourite, filterCheats, groupCheats, verify, targetURL, startTransfer, cancelTransfer, retryTransfer, checkConnection, compatibility, selectFirmware, canSendName, diagnostics, planUpdates, checkInventory, installUpdates, createBackup, restoreBackup, destinationAllowed, saveProfile, saveGameVersion, saveSetup, setControllerMode, installSummary, downloadURL, saveBrowsing, restoreBrowsing, applyFilters, state};
+  window.PSNLibrary = {record, favourite, filterCheats, groupCheats, verify, targetURL, startTransfer, cancelTransfer, retryTransfer, checkConnection, compatibility, selectFirmware, canSendName, diagnostics, planUpdates, checkInventory, installUpdates, createBackup, restoreBackup, destinationAllowed, saveProfile, saveGameVersion, saveSetup, setControllerMode, installSummary, transferPlan, downloadURL, saveBrowsing, restoreBrowsing, applyFilters, state};
   const payloadLibrary=element('section',undefined,'card');
   payloadLibrary.hidden=true;
   const payloadCards=element('div');payloadCards.id='payload-library';payloadLibrary.append(payloadCards);$('panel-payloads').prepend(payloadLibrary);

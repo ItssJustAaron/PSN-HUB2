@@ -8,10 +8,39 @@
     "changelog": "https://github.com/cragson/ps5-hen/blob/master/CHANGELOG.md",
     "instructions": "Start elfldr using a compatible exploit, close the exploit application, then send the HEN and wait for its notification.",
     "firmware": {
-      "1.xx": ["1.00", "1.01", "1.02", "1.05", "1.10", "1.11", "1.12", "1.13", "1.14"],
-      "2.xx": ["2.00", "2.20", "2.25", "2.26", "2.30", "2.50", "2.70"],
-      "3.xx": ["3.00", "3.10", "3.20", "3.21"],
-      "4.xx": ["4.00", "4.02", "4.03", "4.50", "4.51"]
+      "1.xx": [
+        "1.00",
+        "1.01",
+        "1.02",
+        "1.05",
+        "1.10",
+        "1.11",
+        "1.12",
+        "1.13",
+        "1.14"
+      ],
+      "2.xx": [
+        "2.00",
+        "2.20",
+        "2.25",
+        "2.26",
+        "2.30",
+        "2.50",
+        "2.70"
+      ],
+      "3.xx": [
+        "3.00",
+        "3.10",
+        "3.20",
+        "3.21"
+      ],
+      "4.xx": [
+        "4.00",
+        "4.02",
+        "4.03",
+        "4.50",
+        "4.51"
+      ]
     }
   },
   "Hens/etaHEN-LightneingMods/etaHEN-2.5B.bin": {
@@ -32,8 +61,15 @@
     "project": "https://github.com/aydencharles/onionHEN",
     "changelog": "https://github.com/aydencharles/onionHEN/releases/tag/v0.9.0",
     "instructions": "After a cold boot, jailbreak and start external elfldr on port 9021. Send OnionHEN.elf once and wait for startup. Do not load it alongside etaHEN or other hotkey injectors. OnionHEN uses /data/OnionHEN/cheats; this site's cheat installer continues to target /data/etaHEN/cheats.",
-    "firmwareRanges": [{"min":"4.03","max":"13.60"}],
-    "firmwareConditional": ["5.50"],
+    "firmwareRanges": [
+      {
+        "min": "4.03",
+        "max": "13.60"
+      }
+    ],
+    "firmwareConditional": [
+      "5.50"
+    ],
     "compatibilityNote": "Upstream adds 13.00–13.60 to the earlier 4.03–12.70 support range; support on 5.50 is conditional. The local ELF matches the SHA-256 published for v0.9.0."
   },
   "Emulators/PS5SX2/PS5SX2Installer.elf": {
@@ -44,9 +80,18 @@
     "project": "https://github.com/Swordpdf/PS5SX2",
     "changelog": "https://github.com/Swordpdf/PS5SX2/releases/tag/vk-285-190",
     "expectedSha256": "efdec4f8d968ef4a7c1880e75d26b96d212a042a6c208de46f0a859609f6224c",
-    "firmwareRanges": [{"min":"1.00","max":"13.60"}],
+    "firmwareRanges": [
+      {
+        "min": "1.00",
+        "max": "13.60"
+      }
+    ],
     "compatibilityNote": "Upstream reports testing through 13.60. USB keyboard/mouse support has limitations on 11.x and 12.00; this does not describe controller compatibility.",
-    "requirements": ["Jailbroken PS5 with kstuff and ShadowMountPlus.","Load the PS5SX2 helper appropriate to your ShadowMountPlus version.","Internet access for the installer download."],
+    "requirements": [
+      "Jailbroken PS5 with kstuff and ShadowMountPlus.",
+      "Load the PS5SX2 helper appropriate to your ShadowMountPlus version.",
+      "Internet access for the installer download."
+    ],
     "installLocation": "/data/homebrew/PPSA99203/",
     "bios": "Use your own dumped PS2 BIOS in /data/PCSX2/bios. The bundled OpenPS2BIOS is experimental.",
     "games": "Place your game backups in /data/PCSX2/games (.iso, .chd, .cso or .zso).",
@@ -60,21 +105,59 @@
     "release": "Bundled build; version not declared",
     "project": "https://github.com/RaringM/ps5-gtav-menu",
     "changelog": "https://github.com/RaringM/ps5-gtav-menu/releases",
-    "gameCompatibility": ["PPSA04264 · 01.005.000 (US; selection untested upstream)", "PPSA04264 · 01.010.002 (US)", "PPSA04263 · 01.010.002 (EU)"],
+    "gameCompatibility": [
+      "PPSA04264 · 01.005.000 (US; selection untested upstream)",
+      "PPSA04264 · 01.010.002 (US)",
+      "PPSA04263 · 01.010.002 (EU)"
+    ],
     "compatibilityNote": "Targets documented by the project; confirm the bundled build matches your game. Story Mode only.",
     "description": "A GTA V mod-menu daemon. Send the ELF before starting GTA V, then press R1 + D-pad Left to open the menu.",
     "instructions": "The daemon includes its workers; no separate worker upload is needed."
   },
   "ModMenus/PSN-HUB/PSN-HUB-GTAV-Menu.elf": {
     "title": "PSN-HUB | GTA V",
-    "author": "PSN-HUB · ItssJustAaron",
+    "author": "ItssJustAaron",
     "release": "PSN-HUB Edition 1.8",
     "expectedSha256": "f155487fa0d591ba817cd0faee174889e8df73262bc3d167de86d33f499477d7",
     "project": "https://github.com/ItssJustAaron/PSN-HUB2/tree/main/Manager/ModMenus/PSN-HUB",
-    "gameCompatibility": ["PPSA04264 · 01.005.000 (US; selection untested upstream)", "PPSA04264 · 01.010.002 (US)", "PPSA04263 · 01.010.002 (EU)"],
+    "gameCompatibility": [
+      "PPSA04264 · 01.005.000 (US; selection untested upstream)",
+      "PPSA04264 · 01.010.002 (US)",
+      "PPSA04263 · 01.010.002 (EU)"
+    ],
     "compatibilityNote": "GTA V Enhanced Story Mode. Mission skip actions are enabled for the EU disc build PPSA04263 01.010.002.",
     "description": "GTA V Enhanced Story Mode tools in a purple PSN-HUB panel with the original site mascot in the banner when the PSN-HUB Brand pack is loaded, lime selection and navigation bars, a leaf watermark on the main menu, and a Missions section.",
     "controls": "R1 + D-pad Left opens or hides the menu. Use the D-pad to browse and adjust, Cross to select, and Circle to go back.",
     "instructions": "Fully close GTA V before switching menu builds. Stop any other GTA V menu loader, send this ELF, and launch Story Mode. To show the original artwork, install the psnhub-brand texture pack from the project folder, select PSN-HUB Brand under Custom Packs > Manage Packs, then choose Load. On the supported EU build, open Missions during a fresh Prologue and select Complete Prologue. Return to the main menu, then choose Continue Story. During gameplay, select Skip Checkpoint or Complete Mission and close the mod menu. The request is armed for two minutes. On an eligible Mission Failed screen with a recorded checkpoint, press Square and confirm in GTA V. Complete Mission requires a checkpoint that supports a whole-mission skip."
+  },
+  "ModMenus/GTA6/PSN-HUB-GTA-VI-Menu.elf": {
+    "title": "PSN-HUB | GTA VI",
+    "author": "ItssJustAaron",
+    "release": "1.02",
+    "expectedSha256": "4c10542abafe8357d6e116c5b310367dc5473184cab57a6bc9348055874a1df8",
+    "description": "GTA VI Story Mode menu in the approved compact PSN-HUB style: regular white text, tighter rows, small embedded mascot, purple panels, lime selection, and author/version/control footer. Built from OpenLeonidaLoader.",
+    "project": "https://github.com/bizkut/OpenLeonidaLoader",
+    "gameCompatibility": [
+      "PPSA38500 · 01.002.001 (displayed as 1.02)"
+    ],
+    "requirements": [
+      "Jailbroken PS5 with elfldr and Manager running.",
+      "Load GTA VI into Story Mode gameplay before pressing SEND.",
+      "A compatible ps5debug server on port 744; Manager sends ps5debug-NG 1.3.3 first."
+    ],
+    "controls": "L3 + Square opens or closes the menu.",
+    "instructions": "SEND downloads and verifies both ELFs, then sends the ps5debug-NG helper before the menu. The menu waits up to 30 seconds for the helper. No artwork or menu folders are required. Fully close and restart GTA VI before switching menu builds. If an older ps5debug is already running, restart the console and use this setup so the compatible helper can start.",
+    "compatibilityNote": "Targets the exact GTA VI game ID/version listed above.",
+    "setupFiles": [
+      {
+        "path": "payloads/ps5debug-NG_v1.3.3.elf",
+        "title": "ps5debug-NG helper",
+        "author": "Pharaoh2k",
+        "release": "1.3.3",
+        "expectedSha256": "f1e78d611ac432a495815a7ef7cd88f5dd9bcb60e229974acbf1d6eb4531fb4c",
+        "project": "https://github.com/Pharaoh2k/ps5debug-NG/releases/tag/1.3.3",
+        "source": "https://github.com/Pharaoh2k/ps5debug-NG/archive/refs/tags/1.3.3.zip"
+      }
+    ]
   }
 }

@@ -1,15 +1,15 @@
 {
-  "buildId": "ee42f0cb924a",
-  "uiRelease": "2026.12.13.1",
-  "uiSha256": "465822c90309044764794811adfbc24aaa9799498e2c47770bc7838960f5d6b7",
+  "buildId": "a8ac49314d59",
+  "uiRelease": "2026.12.14.5",
+  "uiSha256": "80de1dd17a9b0b8524e7a9281a95bb9586884f972906c37ca18dfd2f37f6a5b5",
   "cssSha256": "a20ccbe6cc228330788e8cf110e497140748144b5f2d04ca148c453c3205af32",
   "saveToolsSha256": "a3bdd4a03bc7e7f0fa20b992baf7459423a24b9a9d0c33dbf6c12b8d62190e39",
   "zipLibrarySha256": "c3b34f2e9f5e74d4d7d64e01cac7a0c01954c6c406414d42185c7b53d6875ddf",
-  "catalogueVersion": "7ec73d6af710",
-  "catalogueUpdatedAt": "2026-11-13T22:24:37+00:00",
+  "catalogueVersion": "1792995040f1",
+  "catalogueUpdatedAt": "2026-12-15T08:42:02+00:00",
   "communitySavesSha256": "c3e4762cac53f276a5ebccb1dc272b5ea7fb28a739ad8b047774134bea1695c9",
-  "elfSha256": "85e0d4ce428e9dba64ba5c7b99b833c09ff4bf4d1908db5dc5f79249437d3124",
-  "elfBytes": 6439688,
+  "elfSha256": "e30d705f569a1d0a2dfcc59495cad7eabdd23cd101606bff1757d8ecad25521e",
+  "elfBytes": 6456072,
   "nativeVersion": "0.4.1",
   "engine": "unified"
 }

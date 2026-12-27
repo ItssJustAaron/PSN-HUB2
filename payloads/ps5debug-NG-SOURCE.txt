@@ -1,0 +1,11 @@
+ps5debug-NG 1.3.3, unmodified upstream release, by Pharaoh2k and contributors.
+Licensed under GNU GPL version 3; see ps5debug-NG-LICENSE.txt.
+Binary: ps5debug-NG_v1.3.3.elf
+SHA-256: f1e78d611ac432a495815a7ef7cd88f5dd9bcb60e229974acbf1d6eb4531fb4c
+Release: https://github.com/Pharaoh2k/ps5debug-NG/releases/tag/1.3.3
+Corresponding source (separate upstream GitHub server, no charge):
+https://github.com/Pharaoh2k/ps5debug-NG/archive/refs/tags/1.3.3.zip
+Build instructions are in that source archive's README.md.
+PSN-HUB automatically sends this helper before its GTA VI menu. The upstream
+installer skips reinstallation if port 744 is already occupied. Restart the
+console first if a different/incompatible debugger is already running.
