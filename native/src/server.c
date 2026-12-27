@@ -168,7 +168,19 @@ static void handle(int fd,Request *r) {
     if(!get&&!post&&!put){error_reply(fd,405,"Unsupported method");return;}
     Buffer b={0};int result=0;
     if(get&&!strcmp(path,"/")){reply(fd,200,"text/html; charset=utf-8",dashboard,dashboard_size);return;}
-    if(get&&!strcmp(path,"/api/status")){
+    if(get&&!strcmp(path,"/Manager/library.js")){reply(fd,200,"application/javascript; charset=utf-8",library_js,sizeof(library_js));return;}
+    if(get&&!strcmp(path,"/api/installed")){
+      const char *failure=hub_installed(&b,NULL,NULL);
+      if(failure){buf_free(&b);error_reply(fd,500,failure);return;}
+    }else if(post&&(!strcmp(path,"/api/installed/code")||!strcmp(path,"/api/installed/remove"))){
+      char id[16],code[16];
+      int remove_title=!strcmp(path,"/api/installed/remove");
+      if(query(r,"id",id,sizeof(id))!=1||(remove_title&&query(r,"code",code,sizeof(code))!=1)){
+        error_reply(fd,400,"Missing title or confirmation code");return;
+      }
+      const char *failure=hub_installed(&b,id,remove_title?code:NULL);
+      if(failure){buf_free(&b);error_reply(fd,400,failure);return;}
+    }else if(get&&!strcmp(path,"/api/status")){
       char firmware[32]="";
 #ifndef HUB_HOST_TEST
       uint32_t version=kernel_get_fw_version();if(version)snprintf(firmware,sizeof(firmware),"%x.%02x",version>>24,(version>>16)&255);

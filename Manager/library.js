@@ -1,7 +1,7 @@
 /* Manager library UI. File transfers use the native PS5 Manager API. */
 (function () {
   'use strict';
-  const UI_RELEASE = '2026.11.08.9';
+  const UI_RELEASE = '2026.12.13.1';
   const $ = id => document.getElementById(id);
   const state = {catalog: null, page: 0, pageSize: 24, groups: [], transfer: null, manager: false, preview: false, firmware: '', firmwareSource: '', showIncompatible: false, backend: {}, destination: 'etahen', connectionError: '', publishedBuild: null, inventory: null};
   function element(tag, text, className) {
@@ -1138,7 +1138,73 @@
     });
     return tab;
   }
-  saveManagerControls(); backgroundControls();
+  function installedControls() {
+    if(typeof managerTabs==='undefined'||typeof selectTab!=='function')return;
+    const tab=element('button','INSTALLED','tab'),panel=element('div',undefined,'tab-panel');
+    tab.id='tab-installed';tab.type='button';tab.tabIndex=-1;
+    tab.setAttribute('role','tab');tab.setAttribute('aria-selected','false');
+    panel.id='panel-installed';panel.hidden=true;panel.setAttribute('role','tabpanel');
+    panel.setAttribute('aria-labelledby',tab.id);tab.setAttribute('aria-controls',panel.id);
+    const card=element('section',undefined,'card'),row=element('div',undefined,'row');
+    const status=element('p','','status'),list=element('div',undefined,'list'),search=element('input');
+    status.setAttribute('role','status');search.type='search';search.placeholder='Search by name or title ID';
+    search.setAttribute('aria-label',search.placeholder);
+    const refresh=action('Refresh',()=>load(),'secondary');
+    row.append(search,refresh);
+    card.append(element('h2','Installed games, homebrew & apps'),
+      element('p','Registered titles in /user/app. System and Manager shortcuts are hidden. Close the title before uninstalling.','hint'),row,status,list);
+    panel.append(card);managerTabs[managerTabs.length-1].after(tab);$('panel-my-library').after(panel);managerTabs.push(tab);
+    let titles=[],busy=false;
+    function render(){
+      const filter=search.value.trim().toLowerCase();
+      list.replaceChildren();
+      for(const item of titles){
+        if(!(item.name+' '+item.id).toLowerCase().includes(filter))continue;
+        const detail=element('details',undefined,'card');
+        detail.append(element('summary',item.name+' · '+item.id),element('p','/user/app/'+item.id,'path'),
+          element('p','PS5 will uninstall the title and its install files for all users. Manager leaves saves and separate data folders alone.','hint'),
+          action('Uninstall…',()=>load(item),'danger'));
+        list.append(detail);
+      }
+      if(!list.children.length)list.append(element('p',filter?'No matching titles.':'No eligible installations found.','empty'));
+    }
+    async function load(item){
+      if(busy)return;
+      if(state.preview||!state.manager){status.textContent='Connect to the live PS5 Manager to see installed titles.';return;}
+      if(item&&!window.confirm('Uninstall '+item.name+' ('+item.id+') for all users? This removes the install folder. Request a code on your PS5?'))return;
+      busy=refresh.disabled=search.disabled=true;
+      let note='';
+      try{
+        if(item){
+          const query='?id='+encodeURIComponent(item.id);
+          status.textContent='Requesting a code on your PS5…';
+          const challenge=await saveJSON('/api/installed/code'+query,true);
+          if(!challenge.sent)throw Error('PS5 confirmation unavailable.');
+          const pin=window.prompt('Enter the six-digit PS5 code within 60 seconds to permanently uninstall '+item.name+' ('+item.id+').');
+          if(!/^[0-9]{6}$/.test(pin||'')){status.textContent='Cancelled. No uninstall request sent.';return;}
+          status.textContent='Uninstalling '+item.name+'…';
+          const result=await saveJSON('/api/installed/remove'+query+'&code='+pin,true);
+          if(result.code!==0)throw Error('PS5 declined the uninstall (code '+result.code+').');
+          note=result.folder===0?item.name+' install folder removed. ':'PS5 accepted the uninstall. Folder removal unverified. ';
+        }
+        status.textContent=note+'Reading installations…';
+        const data=await saveJSON('/api/installed');
+        titles=data.items;render();status.textContent=note+titles.length+' installed';
+      }catch(error){
+        titles=[];list.replaceChildren();
+        status.textContent=note+error.message+' Refresh to check the current list. Requires an updated Manager ELF.';
+      }finally{busy=refresh.disabled=search.disabled=false;}
+    }
+    search.addEventListener('input',render);
+    tab.addEventListener('click',()=>{selectTab(tab);load();});
+    tab.addEventListener('keydown',event=>{
+      if(!['ArrowRight','ArrowLeft'].includes(event.key))return;
+      event.preventDefault();
+      const next=managerTabs[(managerTabs.indexOf(tab)+(event.key==='ArrowRight'?1:-1)+managerTabs.length)%managerTabs.length];
+      selectTab(next);next.focus();
+    });
+  }
+  saveManagerControls(); backgroundControls(); installedControls();
   const themeTab = themeManagerControls();
   restoreBrowsing(); releaseControls();
   if (themeTab && location.hash === '#themes') selectTab(themeTab);

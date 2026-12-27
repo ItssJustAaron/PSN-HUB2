@@ -16,6 +16,7 @@ static int manager_code,jailbreak_code,manager_ready,jailbreak_ready;
 static void trace_shortcut(const char *text){int fd=open("/data/psn-hub-shortcut-startup.log",O_WRONLY|O_CREAT|O_APPEND,0600);if(fd>=0){hub_write(fd,text,strlen(text));hub_write(fd,"\n",1);close(fd);}}
 #ifndef HUB_UNIFIED_PREVIEW
 static int (*app_initialize)(void);
+static int installer_ready;
 static int (*app_install)(const char *,const char *,void *);
 static int load_installer(void){
  void *user=dlopen("libSceUserService.sprx",RTLD_LAZY);if(user){int (*initialize)(void *)=dlsym(user,"sceUserServiceInitialize");if(initialize)initialize(NULL);}
@@ -49,6 +50,7 @@ void hub_shortcuts_init(void){
  trace_shortcut(manager_ready&&jailbreak_ready?"existing shortcuts found":"shortcut registration is required");
 #ifndef HUB_UNIFIED_PREVIEW
  if(manager_ready&&jailbreak_ready)return;int code=load_installer();if(code==0)code=app_initialize();if(code){manager_code=jailbreak_code=code;return;}
+ installer_ready=1;
  if(!manager_ready){manager_code=install("PSNH00001","PSN-HUB Manager","http://127.0.0.1:8085/");manager_ready=manager_code==0;}
  if(!jailbreak_ready){jailbreak_code=install("PSNH00002","PSN-HUB JAILBREAK","https://itssjustaaron.github.io/PSN-HUB2/");jailbreak_ready=jailbreak_code==0;}
 #endif
@@ -56,4 +58,96 @@ void hub_shortcuts_init(void){
 }
 void hub_shortcuts_status(Buffer *b){
  buf_add(b,",\"manager\":{\"status\":\"%s\",\"stage\":\"%s\",\"code\":%d},\"jailbreak\":{\"status\":\"%s\",\"stage\":\"%s\",\"code\":%d},\"notification\":\"not sent\",\"notificationCode\":0,\"userServiceCode\":0",manager_ready?"success":"failed",manager_ready?"installed":"not registered",manager_code,jailbreak_ready?"success":"failed",jailbreak_ready?"installed or Store replacement present":"not registered",jailbreak_code);
+}
+
+#include <stdlib.h>
+#include <time.h>
+#include <errno.h>
+#include <sys/stat.h>
+
+#if !defined(HUB_HOST_TEST) && !defined(HUB_UNIFIED_PREVIEW)
+typedef struct { char reserved[45],message[3075]; } InstallNotice;
+int sceKernelSendNotificationRequest(int,InstallNotice *,size_t,int);
+
+static int user_title(const char *id){
+    return id && strlen(id)==9 && strspn(id,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")==9 &&
+           strncmp(id,"NPXS",4) && strncmp(id,"PSNH",4) && strncmp(id,"SCE",3);
+}
+
+static int install_folder(const char *id){
+    char path[64];
+    struct stat st;
+    snprintf(path,sizeof(path),"/user/app/%s",id);
+    if(lstat(path,&st)<0)return errno==ENOENT?0:-1;
+    return S_ISDIR(st.st_mode)?1:-1;
+}
+
+static const char *uninstall_title(Buffer *b,const char *id,const char *code){
+    static char pending[10],pin[7];
+    static time_t issued;
+    static int (*uninstall_app)(const char *);
+    struct timespec now;
+    if(clock_gettime(CLOCK_MONOTONIC,&now))return "Clock unavailable";
+    if(!code){
+        if(issued && now.tv_sec-issued<10)return "Wait ten seconds before requesting another code";
+        if(!uninstall_app){
+            if(!installer_ready){
+                if(load_installer() || app_initialize())return "Installer unavailable";
+                installer_ready=1;
+            }
+            void *lib=dlopen("libSceAppInstUtil.sprx",RTLD_LAZY);
+            if(!lib)return "Uninstall service unavailable";
+            uninstall_app=dlsym(lib,"sceAppInstUtilAppUnInstall");
+            if(!uninstall_app){dlclose(lib);return "Uninstall unavailable on this firmware";}
+        }
+        InstallNotice notice={0};
+        issued=now.tv_sec;
+        pending[0]=0;
+        snprintf(pin,sizeof(pin),"%06u",(unsigned)arc4random_uniform(1000000));
+        snprintf(notice.message,sizeof(notice.message),"PSN-HUB: Uninstall %s? Code %s expires in 60 seconds. Never share it.",id,pin);
+        if(sceKernelSendNotificationRequest(0,&notice,sizeof(notice),0))return "Could not display confirmation on PS5";
+        strcpy(pending,id);
+        buf_add(b,"{\"sent\":true}");
+        return NULL;
+    }
+    int valid=!strcmp(pending,id) && now.tv_sec-issued<60 && !strcmp(code,pin);
+    pending[0]=0;
+    if(!valid || !uninstall_app)return "Invalid or expired code. Request a new code.";
+    int rc=uninstall_app(id);
+    buf_add(b,"{\"code\":%d,\"folder\":%d}",rc,install_folder(id));
+    return NULL;
+}
+#endif
+
+const char *hub_installed(Buffer *b,const char *id,const char *code){
+#if defined(HUB_HOST_TEST) || defined(HUB_UNIFIED_PREVIEW)
+    (void)b;(void)id;(void)code;
+    return "Installed titles require the live PS5 Manager";
+#else
+    sqlite3 *db=NULL;
+    sqlite3_stmt *s=NULL;
+    const char *error="Cannot read installed titles";
+    if(id && !user_title(id))return "Protected or invalid title";
+    if(sqlite3_open_v2("/system_data/priv/mms/app.db",&db,SQLITE_OPEN_READONLY,NULL)!=SQLITE_OK)goto done;
+    if(id){
+        error=exists(db,id) && install_folder(id)==1?NULL:"Title is no longer installed";
+    }else{
+        if(sqlite3_prepare_v2(db,"SELECT titleId,json_quote(coalesce(nullif(max(titleName),''),titleId)) FROM tbl_contentinfo GROUP BY titleId ORDER BY max(titleName) COLLATE NOCASE",-1,&s,NULL)!=SQLITE_OK)goto done;
+        int count=0,rc;
+        buf_add(b,"{\"items\":[");
+        while((rc=sqlite3_step(s))==SQLITE_ROW){
+            const char *key=(const char *)sqlite3_column_text(s,0);
+            const char *name=(const char *)sqlite3_column_text(s,1);
+            if(user_title(key) && name && install_folder(key)==1)
+                buf_add(b,"%s{\"id\":\"%s\",\"name\":%s}",count++?",":"",key,name);
+        }
+        buf_add(b,"]}");
+        if(rc==SQLITE_DONE && !b->failed)error=NULL;
+    }
+done:
+    sqlite3_finalize(s);
+    if(db)sqlite3_close(db);
+    if(error || !id)return error;
+    return uninstall_title(b,id,code);
+#endif
 }
