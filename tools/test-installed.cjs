@@ -9,16 +9,17 @@ function element(tag,textContent){
     after(node){nodes[node.id]=node}};
 }
 const requests=[];
-let pin,confirmed=true,folder=1;
+const token='a'.repeat(32);
+let confirmed=true,folder=1;
 const context = {element,managerTabs:[element()],selectTab(){},$:()=>element(),
-  state:{manager:true},window:{confirm:()=>confirmed,prompt:()=>pin},
+  state:{manager:true},window:{confirm:()=>confirmed},
   action:(label,click)=>({label,click}),
   async saveJSON(path,post){
     requests.push(path);
     if(path==='/api/installed')return {items:[{name:'Test title',id:'TEST00001'}]};
     assert.equal(post,true);
-    if(path.includes('/code?'))return {sent:true};
-    assert.equal(path,'/api/installed/remove?id=TEST00001&code=012345');
+    if(path==='/api/installed/source-info?id=TEST00001')return {path:null,review:token};
+    assert.equal(path,'/api/installed/remove?id=TEST00001&review='+token);
     return {code:0,folder};
   }};
 vm.runInNewContext(source.slice(source.indexOf('function fillSaveGameHeading('),source.indexOf('function saveGameHeading('))+
@@ -43,28 +44,40 @@ vm.runInNewContext(source.slice(source.indexOf('function fillSaveGameHeading('),
   search.value='none';search.input();assert.equal(list.children[0].tag,'p');
   search.value='test00001';search.input();
   const remove=()=>list.children[0].children.at(-1).click();
-  confirmed=false;await remove();assert.equal(requests.length,1);
+  confirmed=false;await remove();assert.equal(requests.length,2);
   confirmed=true;
-  for(pin of [null,'123','12345x'])await remove();
   assert.ok(!requests.some(path=>path.includes('/remove')));
-  pin='012345';await remove();assert.match(status.textContent,/unverified/);
+  await remove();assert.match(status.textContent,/unverified/);
   folder=0;await remove();assert.match(status.textContent,/folder removed/);
-  const review=()=>list.children[0].children.at(-2).click();
+  const review=remove;
   const original=context.saveJSON;
   const job={status:0,job_id:12,operation:'delete',title_id:'TEST00001',active:true};
-  let deletes=0,finishedId=12;
+  let deletes=0,finishedId=12,remaining=null,checkingResult=false;
+  const before=requests.filter(path=>path.includes('/remove')).length;
   context.setTimeout=resolve=>resolve();
-  context.window.prompt=message=>{assert.match(message,/\/data\/homebrew\/Test/);return pin};
+  let source='/data/homebrew/Test',message='';
+  context.window.confirm=text=>{message=text;return confirmed};
   context.saveJSON=async(path,post)=>{
     if(!path.includes('/source-'))return original(path,post);
     assert.equal(post,true);
-    if(path.endsWith('/source-code?id=TEST00001'))return {path:'/data/homebrew/Test'};
-    if(path.endsWith('/source-status?id=TEST00001'))return {...job,active:false,state:'completed',job_id:finishedId};
-    assert.equal(path,'/api/installed/source-delete?id=TEST00001&code=012345');
+    if(path.endsWith('/source-info?id=TEST00001')){
+      const path=checkingResult?remaining:source;
+      checkingResult=false;return {path,review:token};
+    }
+    if(path.endsWith('/source-status?id=TEST00001')){
+      checkingResult=finishedId===12;
+      return {...job,active:false,state:'completed',job_id:finishedId};
+    }
+    assert.equal(path,'/api/installed/source-delete?id=TEST00001&review='+token);
     deletes++;return job;
   };
-  pin=null;await review();assert.equal(deletes,0);
-  pin='012345';await review();assert.equal(deletes,1);assert.match(status.textContent,/deleted \/data\/homebrew\/Test/);
+  confirmed=false;await review();assert.equal(deletes,0);
+  confirmed=true;await review();assert.equal(deletes,1);assert.match(status.textContent,/reported deletion of \/data\/homebrew\/Test/);
+  source='/data/homebrew/BlackBox.exfat';
+  confirmed=false;await review();assert.equal(deletes,1);assert.ok(message.includes(source)&&message.includes('entire .exfat image file'));
+  confirmed=true;await review();assert.equal(deletes,2);assert.ok(status.textContent.includes(source));
+  remaining='/mnt/usb0/homebrew/Test';await review();assert.match(status.textContent,/still lists \/mnt\/usb0/);
   finishedId=13;await review();assert.match(status.textContent,/unverified/);
+  assert.equal(requests.filter(path=>path.includes('/remove')).length,before);
   console.log('Installed title UI checks passed');
 })().catch(error=>{console.error(error);process.exitCode=1});

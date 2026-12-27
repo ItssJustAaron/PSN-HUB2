@@ -66,8 +66,19 @@ void hub_shortcuts_status(Buffer *b){
 #include <sys/stat.h>
 
 #if !defined(HUB_HOST_TEST) && !defined(HUB_UNIFIED_PREVIEW)
-typedef struct { char reserved[45],message[3075]; } InstallNotice;
-int sceKernelSendNotificationRequest(int,InstallNotice *,size_t,int);
+/* Single-request server. A new review supersedes any previous review. */
+static struct {
+    char id[10],token[33],source[4096];
+    time_t issued;
+} review;
+
+static int consume_review(const char *id,const char *token,int source){
+    struct timespec now;
+    if(!token || !review.token[0] || strcmp(review.token,token) ||
+       strcmp(review.id,id) || !!review.source[0]!=source)return 0;
+    review.token[0]=0;
+    return !clock_gettime(CLOCK_MONOTONIC,&now) && now.tv_sec-review.issued<120;
+}
 
 static int user_title(const char *id){
     return id && strlen(id)==9 && strspn(id,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")==9 &&
@@ -82,37 +93,19 @@ static int install_folder(const char *id){
     return S_ISDIR(st.st_mode)?1:-1;
 }
 
-static const char *uninstall_title(Buffer *b,const char *id,const char *code){
-    static char pending[10],pin[7];
-    static time_t issued;
+static const char *uninstall_title(Buffer *b,const char *id,const char *token){
     static int (*uninstall_app)(const char *);
-    struct timespec now;
-    if(clock_gettime(CLOCK_MONOTONIC,&now))return "Clock unavailable";
-    if(!code){
-        if(issued && now.tv_sec-issued<10)return "Wait ten seconds before requesting another code";
-        if(!uninstall_app){
-            if(!installer_ready){
-                if(load_installer() || app_initialize())return "Installer unavailable";
-                installer_ready=1;
-            }
-            void *lib=dlopen("libSceAppInstUtil.sprx",RTLD_LAZY);
-            if(!lib)return "Uninstall service unavailable";
-            uninstall_app=dlsym(lib,"sceAppInstUtilAppUnInstall");
-            if(!uninstall_app){dlclose(lib);return "Uninstall unavailable on this firmware";}
+    if(!consume_review(id,token,0))return "Review expired. Check the title again.";
+    if(!uninstall_app){
+        if(!installer_ready){
+            if(load_installer() || app_initialize())return "Installer unavailable";
+            installer_ready=1;
         }
-        InstallNotice notice={0};
-        issued=now.tv_sec;
-        pending[0]=0;
-        snprintf(pin,sizeof(pin),"%06u",(unsigned)arc4random_uniform(1000000));
-        snprintf(notice.message,sizeof(notice.message),"PSN-HUB: Uninstall %s? Code %s expires in 60 seconds. Never share it.",id,pin);
-        if(sceKernelSendNotificationRequest(0,&notice,sizeof(notice),0))return "Could not display confirmation on PS5";
-        strcpy(pending,id);
-        buf_add(b,"{\"sent\":true}");
-        return NULL;
+        void *lib=dlopen("libSceAppInstUtil.sprx",RTLD_LAZY);
+        if(!lib)return "Uninstall service unavailable";
+        uninstall_app=dlsym(lib,"sceAppInstUtilAppUnInstall");
+        if(!uninstall_app){dlclose(lib);return "Uninstall unavailable on this firmware";}
     }
-    int valid=!strcmp(pending,id) && now.tv_sec-issued<60 && !strcmp(code,pin);
-    pending[0]=0;
-    if(!valid || !uninstall_app)return "Invalid or expired code. Request a new code.";
     int rc=uninstall_app(id);
     buf_add(b,"{\"code\":%d,\"folder\":%d}",rc,install_folder(id));
     return NULL;
@@ -128,9 +121,9 @@ int hub_installed_icon(const char *id){
 #endif
 }
 
-const char *hub_installed(Buffer *b,const char *id,const char *code){
+const char *hub_installed(Buffer *b,const char *id,const char *token){
 #if defined(HUB_HOST_TEST) || defined(HUB_UNIFIED_PREVIEW)
-    (void)b;(void)id;(void)code;
+    (void)b;(void)id;(void)token;
     return "Installed titles require the live PS5 Manager";
 #else
     sqlite3 *db=NULL;
@@ -157,7 +150,7 @@ done:
     sqlite3_finalize(s);
     if(db)sqlite3_close(db);
     if(error || !id)return error;
-    return uninstall_title(b,id,code);
+    return uninstall_title(b,id,token);
 #endif
 }
 
@@ -228,42 +221,39 @@ static int shadow_info(sqlite3 *db,const char *id,char *quoted,size_t cap){
 }
 #endif
 
-const char *hub_shadow(Buffer *out,const char *id,const char *code,int status){
+const char *hub_shadow(Buffer *out,const char *id,const char *token,int status){
 #if defined(HUB_HOST_TEST) || defined(HUB_UNIFIED_PREVIEW)
-    (void)out;(void)id;(void)code;(void)status;
+    (void)out;(void)id;(void)token;(void)status;
     return "Source removal requires the live PS5 Manager";
 #else
-    static char pending[10],pin[7],source[4096];
-    static time_t issued;
     struct timespec now;
     if(!user_title(id) || clock_gettime(CLOCK_MONOTONIC,&now))return "Invalid source request";
-    if(status)return shadow_request(out,"storage/status","{}")?"Check deletion status in ShadowMount+":NULL;
-    if(code){
-        int valid=!strcmp(pending,id) && now.tv_sec-issued<60 && !strcmp(code,pin);
-        pending[0]=0;
-        if(!valid)return "Invalid or expired source deletion code";
-    }else if(issued && now.tv_sec-issued<10)return "Wait ten seconds before requesting another code";
+    if(status==1)return shadow_request(out,"storage/status","{}")?"Check deletion status in ShadowMount+":NULL;
+    if(status==2){
+        /* Look up the source even after its PS5 registration has disappeared. */
+        sqlite3 *lookup=NULL;
+        char quoted[4096];
+        int managed=sqlite3_open(":memory:",&lookup)==SQLITE_OK && !shadow_info(lookup,id,quoted,sizeof(quoted));
+        if(lookup)sqlite3_close(lookup);
+        strcpy(review.id,id);
+        strcpy(review.source,managed?quoted:"");
+        review.issued=now.tv_sec;
+        unsigned char random[16];
+        arc4random_buf(random,sizeof(random));
+        for(size_t i=0;i<sizeof(random);i++)snprintf(review.token+2*i,3,"%02x",(unsigned)random[i]);
+        buf_add(out,"{\"path\":%s,\"review\":\"%s\"}",managed?quoted:"null",review.token);
+        return NULL;
+    }
+    if(!consume_review(id,token,1))return "Review expired. Check the source again.";
     char path[4096];
     sqlite3 *db=NULL;
     int found=sqlite3_open_v2("/system_data/priv/mms/app.db",&db,SQLITE_OPEN_READONLY,NULL)==SQLITE_OK &&
         exists(db,id) && install_folder(id)==1 && !shadow_info(db,id,path,sizeof(path));
     if(db)sqlite3_close(db);
     if(!found)return "No manageable folder or image confirmed. Check ShadowMount+ Library on port 10101.";
-    if(code){
-        if(strcmp(source,path))return "Source changed. Review it again.";
-        char payload[80];
-        snprintf(payload,sizeof(payload),"{\"title_id\":\"%s\",\"confirm\":true}",id);
-        return shadow_request(out,"delete",payload)?"Deletion unverified. Check ShadowMount+ before retrying.":NULL;
-    }
-    InstallNotice notice={0};
-    issued=now.tv_sec;
-    pending[0]=0;
-    snprintf(pin,sizeof(pin),"%06u",(unsigned)arc4random_uniform(1000000));
-    snprintf(notice.message,sizeof(notice.message),"PSN-HUB: Permanently DELETE source for %s? Code %s expires in 60 seconds.",id,pin);
-    if(sceKernelSendNotificationRequest(0,&notice,sizeof(notice),0))return "Cannot display source deletion code";
-    strcpy(pending,id);
-    strcpy(source,path);
-    buf_add(out,"{\"path\":%s}",source);
-    return NULL;
+    if(strcmp(review.source,path))return "Source changed. Review it again.";
+    char payload[80];
+    snprintf(payload,sizeof(payload),"{\"title_id\":\"%s\",\"confirm\":true}",id);
+    return shadow_request(out,"delete",payload)?"Deletion unverified. Check ShadowMount+ before retrying.":NULL;
 #endif
 }

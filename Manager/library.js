@@ -1,7 +1,7 @@
 /* Manager library UI. File transfers use the native PS5 Manager API. */
 (function () {
   'use strict';
-  const UI_RELEASE = '2026.12.14.8';
+  const UI_RELEASE = '2026.12.14.10';
   const $ = id => document.getElementById(id);
   const state = {catalog: null, page: 0, pageSize: 24, groups: [], transfer: null, manager: false, preview: false, firmware: '', firmwareSource: '', showIncompatible: false, backend: {}, destination: 'etahen', connectionError: '', publishedBuild: null, inventory: null};
   function element(tag, text, className) {
@@ -1199,25 +1199,25 @@
         fillSaveGameHeading(summary,item.id,item.id,item,true);
         detail.append(summary,element('p','/user/app/'+item.id,'path'),
           element('p','ShadowMount+ can reinstall a title while its source exists. To remove the original folder or image, review the source first. Close the game and back up anything you want to keep.','hint'),
-          action('Review ShadowMount+ source…',()=>load(item,true),'secondary'),
-          action('Uninstall only…',()=>load(item),'danger'));
+          action('Check source & uninstall…',()=>load(item),'danger'));
         list.append(detail);
       }
       if(!list.children.length)list.append(element('p',filter?'No matching titles.':'No eligible installations found.','empty'));
     }
-    async function deleteSource(item,query){
-      status.textContent='Checking ShadowMount+ for '+item.name+'…';
-      const {path}=await saveJSON('/api/installed/source-code'+query,true);
-      if(typeof path!=='string'||!path.startsWith('/'))throw Error('No source confirmed.');
-      const pin=window.prompt('Permanently delete the original ShadowMount+ folder or image for '+item.name+' ('+item.id+')?\n\n'+path+'\n\nThis cannot be undone. Enter the six-digit PS5 code within 60 seconds or cancel.');
-      if(!/^[0-9]{6}$/.test(pin||''))return '';
+    async function deleteSource(item,query,path,review){
+      const kind=/\.exfat$/i.test(path)?'entire .exfat image file':'source folder or image';
+      if(!window.confirm('Permanently delete the '+kind+' for '+item.name+' ('+item.id+')?\n\n'+path+'\n\nShadowMount+ uses this source to reinstall the app. This cannot be undone.'))return '';
       status.textContent='Waiting for ShadowMount+ to delete '+path+'…';
-      let job=await saveJSON('/api/installed/source-delete'+query+'&code='+pin,true);
+      let job=await saveJSON('/api/installed/source-delete'+query+'&review='+review,true);
       const jobId=job.job_id;
       for(let attempt=0;attempt<60;attempt++){
         if(job.status!==0||!jobId||job.job_id!==jobId||job.operation!=='delete'||job.title_id!==item.id||job.source_missing||(job.source&&job.source!==path))break;
         if(!job.active){
-          if(job.state==='completed')return 'ShadowMount+ deleted '+path+'. ';
+          if(job.state==='completed'){
+            const remaining=await saveJSON('/api/installed/source-info'+query,true);
+            if(remaining.path)return 'ShadowMount+ still lists '+remaining.path+'. Check for another copy before rescanning. ';
+            return 'ShadowMount+ reported deletion of '+path+'. ';
+          }
           break;
         }
         await new Promise(resolve=>setTimeout(resolve,1500));
@@ -1225,31 +1225,34 @@
       }
       return 'Deletion unverified. Check ShadowMount+ Library before retrying. ';
     }
-    async function load(item,source=false){
+    async function load(item){
       if(busy)return;
       if(state.preview||!state.manager){status.textContent='Connect to the live PS5 Manager to see installed titles.';return;}
-      if(item&&!source&&!window.confirm('Uninstall '+item.name+' ('+item.id+') for all users? ShadowMount+ sources will remain and may reinstall. Request a code on your PS5?'))return;
       busy=refresh.disabled=search.disabled=true;
       let note='';
       try{
-        if(item&&source){
-          note=await deleteSource(item,'?id='+encodeURIComponent(item.id));
+        const query=item?'?id='+encodeURIComponent(item.id):'';
+        if(item)status.textContent='Checking ShadowMount+ for '+item.name+'…';
+        const source=item?await saveJSON('/api/installed/source-info'+query,true):null;
+        if(item&&!/^[a-f0-9]{32}$/.test(source?.review||''))throw Error('Review unavailable. Reload the latest Manager.');
+        if(item&&source.path){
+          note=await deleteSource(item,query,source.path,source.review);
           if(!note){status.textContent='Cancelled. No source deletion requested.';return;}
         }else if(item){
-          const query='?id='+encodeURIComponent(item.id);
-          status.textContent='Requesting a code on your PS5…';
-          const challenge=await saveJSON('/api/installed/code'+query,true);
-          if(!challenge.sent)throw Error('PS5 confirmation unavailable.');
-          const pin=window.prompt('Enter the six-digit PS5 code within 60 seconds to permanently uninstall '+item.name+' ('+item.id+').');
-          if(!/^[0-9]{6}$/.test(pin||'')){status.textContent='Cancelled. No uninstall request sent.';return;}
+          if(source.path!==null)throw Error('Source check unavailable.');
+          if(!window.confirm('No ShadowMount+ source could be verified for '+item.name+' ('+item.id+'). If this is a mounted game, cancel and check ShadowMount+ Library on port 10101. Uninstall only the PS5 installation for all users? Scanned copies may reinstall.')){
+            status.textContent='Cancelled. No uninstall requested.';return;
+          }
           status.textContent='Uninstalling '+item.name+'…';
-          const result=await saveJSON('/api/installed/remove'+query+'&code='+pin,true);
+          const result=await saveJSON('/api/installed/remove'+query+'&review='+source.review,true);
           if(result.code!==0)throw Error('PS5 declined the uninstall (code '+result.code+').');
           note=(result.folder===0?item.name+' install folder removed. ':'PS5 accepted the uninstall. Folder removal unverified. ')+'ShadowMount+ sources were left in place. ';
         }
         status.textContent=note+'Reading installations…';
         const data=await saveJSON('/api/installed');
-        titles=data.items;render();status.textContent=note+titles.length+' installed';
+        titles=data.items;render();
+        if(item&&titles.some(entry=>entry.id===item.id))note+='The title is still registered. Refresh after ShadowMount+ finishes scanning. ';
+        status.textContent=note+titles.length+' installed';
       }catch(error){
         titles=[];list.replaceChildren();
         status.textContent=note+error.message+' Refresh to check the current list.';

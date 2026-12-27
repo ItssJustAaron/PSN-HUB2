@@ -173,21 +173,15 @@ static void handle(int fd,Request *r) {
     if(get&&!strcmp(path,"/api/installed")){
       const char *failure=hub_installed(&b,NULL,NULL);
       if(failure){buf_free(&b);error_reply(fd,500,failure);return;}
-    }else if(post&&(!strcmp(path,"/api/installed/source-code")||!strcmp(path,"/api/installed/source-delete")||!strcmp(path,"/api/installed/source-status"))){
-      char id[16],code[16];
-      int deleting=!strcmp(path,"/api/installed/source-delete");
-      if(query(r,"id",id,sizeof(id))!=1||(deleting&&query(r,"code",code,sizeof(code))!=1)){
-        error_reply(fd,400,"Missing title or confirmation code");return;
-      }
-      const char *failure=hub_shadow(&b,id,deleting?code:NULL,!strcmp(path,"/api/installed/source-status"));
-      if(failure){buf_free(&b);error_reply(fd,400,failure);return;}
-    }else if(post&&(!strcmp(path,"/api/installed/code")||!strcmp(path,"/api/installed/remove"))){
-      char id[16],code[16];
+    }else if(post&&(!strcmp(path,"/api/installed/source-info")||!strcmp(path,"/api/installed/source-delete")||
+                     !strcmp(path,"/api/installed/source-status")||!strcmp(path,"/api/installed/remove"))){
+      char id[16],token[33];
       int remove_title=!strcmp(path,"/api/installed/remove");
-      if(query(r,"id",id,sizeof(id))!=1||(remove_title&&query(r,"code",code,sizeof(code))!=1)){
-        error_reply(fd,400,"Missing title or confirmation code");return;
+      int mode=!strcmp(path,"/api/installed/source-info")?2:!strcmp(path,"/api/installed/source-status");
+      if(query(r,"id",id,sizeof(id))!=1||(!mode&&query(r,"review",token,sizeof(token))!=1)){
+        error_reply(fd,400,"Missing title or review");return;
       }
-      const char *failure=hub_installed(&b,id,remove_title?code:NULL);
+      const char *failure=remove_title?hub_installed(&b,id,token):hub_shadow(&b,id,mode?NULL:token,mode);
       if(failure){buf_free(&b);error_reply(fd,400,failure);return;}
     }else if(get&&!strcmp(path,"/api/status")){
       char firmware[32]="";
